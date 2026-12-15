@@ -1,0 +1,79 @@
+digraph DBStructure {
+  graph [
+    fontname="DejaVu Sans",
+    fontsize=15,
+    rankdir=LR,
+    splines=polyline,
+    nodesep=0.12,
+    ranksep=0.45,
+    pad=0.25,
+    bgcolor="white",
+    label="Структура бази даних Calure (PostgreSQL 18)",
+    labelloc="t",
+    labeljust="c"
+  ];
+  node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded", color="#666666"];
+  edge [color="#888888", arrowsize=0.55];
+
+  db [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#F2F2F2",
+    color="#2F5597",
+    penwidth=1.5,
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+        <TR><TD ALIGN="CENTER"><B>PostgreSQL 18 · calure</B></TD></TR>
+        <TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">11 таблиць · 8 enum-типів · індекси PK/FK</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  identity [fillcolor="#DCE6F1", color="#2F5597", label="Ідентифікація та доступ"];
+  planning [fillcolor="#E2EFDA", color="#548235", label="Планування"];
+  calendar [fillcolor="#FCE4D6", color="#C55A11", label="Календар"];
+  documents [fillcolor="#E4DFEC", color="#7030A0", label="Документи та LLM"];
+  operations [fillcolor="#D9EAF7", color="#1F6FB2", label="Час і аудит"];
+
+  db -> identity;
+  db -> planning;
+  db -> calendar;
+  db -> documents;
+  db -> operations;
+
+  users [label="users: PK id, UQ email"];
+  teams [label="teams: PK id, FK owner_id"];
+  team_members [label="team_members: PK team_id + user_id, role"];
+  identity -> users;
+  identity -> teams;
+  identity -> team_members;
+
+  tasks [label="tasks: PK id, FK team_id, status, due_at"];
+  task_dependencies [label="task_dependencies: PK task_id + depends_on_task_id"];
+  plans [label="plans: PK id, UQ team_id + version"];
+  planning -> tasks;
+  planning -> task_dependencies;
+  planning -> plans;
+
+  calendar_events [label="calendar_events: PK id, FK team_id, starts_at, ends_at"];
+  calendar -> calendar_events;
+
+  docs [label="documents: PK id, FK team_id, sha256, status"];
+  extracted_fields [label="extracted_fields: PK id, FK document_id, source_quote, confidence"];
+  documents -> docs;
+  documents -> extracted_fields;
+
+  time_sessions [label="time_sessions: PK id, FK task_id + user_id, duration_seconds"];
+  audit_logs [label="audit_logs: PK id, FK team_id + actor_id, action"];
+  operations -> time_sessions;
+  operations -> audit_logs;
+
+  legend [
+    shape=note,
+    style="filled",
+    fillcolor="#FFF8E1",
+    color="#BF9000",
+    fontsize=10,
+    label="Основні обмеження:\l• CHECK: ends_at > starts_at, duration_seconds ≥ 0\l• CHECK: confidence ∈ [0; 1], version ≥ 1\l• UNIQUE: users.email, plans(team_id, version)\l• ON DELETE: CASCADE для командних даних\l"
+  ];
+}

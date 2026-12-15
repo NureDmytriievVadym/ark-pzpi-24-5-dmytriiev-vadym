@@ -1,0 +1,50 @@
+digraph Architecture {
+  graph [
+    fontname="DejaVu Sans",
+    fontsize=13,
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.30,
+    ranksep=0.75,
+    pad=0.25,
+    bgcolor="white",
+    label="Будова програмної системи Calure (лабораторна робота №2)",
+    labelloc="t",
+    labeljust="c"
+  ];
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", color="#44546A"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#666666", arrowsize=0.6];
+
+  subgraph cluster_clients {
+    label="Клієнти"; style="rounded,dashed"; color="#7F7F7F"; fontsize=11;
+    web [fillcolor="#DCE6F1", color="#2F5597", label="Вебклієнт\n(браузер)"];
+    android [fillcolor="#E2EFDA", color="#548235", label="Android\n(Kotlin)"];
+    esp32 [fillcolor="#FCE4D6", color="#C55A11", label="ESP32\n(C++, HTTPS/BLE)"];
+  }
+
+  subgraph cluster_server {
+    label="Серверна частина (FastAPI)"; style="rounded,filled"; color="#2F5597"; fillcolor="#F7FAFF"; fontsize=11;
+    api [fillcolor="#FFFFFF", color="#2F5597", label="REST API /api/v1\nJWT, RBAC, OpenAPI"];
+    services [fillcolor="#FFFFFF", color="#2F5597", label="Сервіси\nаудит, iCal,\nперевірка циклів"];
+    orm [fillcolor="#FFFFFF", color="#2F5597", label="SQLAlchemy 2.0\nORM-моделі"];
+    alembic [fillcolor="#F2F2F2", color="#7F7F7F", label="Alembic\nміграції"];
+  }
+
+  subgraph cluster_data {
+    label="Дані"; style="rounded,dashed"; color="#548235"; fontsize=11;
+    pg [fillcolor="#E2EFDA", color="#548235", label="PostgreSQL 18\n11 таблиць"];
+    storage [fillcolor="#F2F2F2", color="#7F7F7F", label="Об'єктне сховище\nдокументів"];
+  }
+
+  llm [fillcolor="#FFF2CC", color="#BF9000", label="LLM-провайдер\n(зовнішній)"];
+
+  web -> api [label="HTTPS / JSON"];
+  android -> api [label="HTTPS / JSON"];
+  esp32 -> api [label="HTTPS / JSON"];
+  api -> services [label="виклик"];
+  services -> orm [label="транзакції"];
+  orm -> pg [label="SQL"];
+  services -> storage [label="файли"];
+  services -> llm [label="витягування", style=dashed];
+  alembic -> pg [label="DDL", style=dotted];
+}
