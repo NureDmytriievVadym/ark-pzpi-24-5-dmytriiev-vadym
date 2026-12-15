@@ -372,7 +372,7 @@ API побудовано за принципами REST: ресурси адре
 
 # ДОДАТОК Б. Посилання на програмний код {.appendix}
 
-Програмний код розміщено в репозиторії GitHub у каталозі `Lab2/pzpi-24-5-dmytriiev-vadym-lab2`:
+Програмний код розміщено в репозиторії GitHub у каталозі `Lab2/pzpi-24-5-dmytriiev-vadym-lab2`: <https://github.com/NureDmytriievVadym/ark-pzpi-24-5-dmytriiev-vadym/tree/main/Lab2/pzpi-24-5-dmytriiev-vadym-lab2>.
 
 - `app/models.py` – ORM-моделі бази даних;
 - `app/schemas.py` – Pydantic-схеми запитів і відповідей;
