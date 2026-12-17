@@ -1,0 +1,64 @@
+name: calure
+services:
+  api:
+    restart: unless-stopped
+    environment:
+      CALURE_BACKUP_DIR: /app/backups
+      CALURE_CORS_ORIGINS: http://localhost:8000
+      CALURE_DATABASE_URL: postgresql+psycopg://postgres:test@db:5432/calure
+      CALURE_SECRET_KEY: test-secret-key-at-least-32-bytes
+      CALURE_SEED_DEMO: "true"
+      CALURE_TLS_CERT_PATH: /certs/server.crt
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: calure_backups
+        target: /app/backups
+        volume: {}
+      - type: bind
+        source: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab5/pzpi-24-5-dmytriiev-vadym-lab5/certs
+        target: /certs
+        read_only: true
+        bind: {}
+    build:
+      context: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab3/pzpi-24-5-dmytriiev-vadym-lab3
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 8000
+        published: "8000"
+        protocol: tcp
+  db:
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: calure
+      POSTGRES_PASSWORD: test
+      POSTGRES_USER: postgres
+    image: postgres:18-alpine
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: calure_pgdata
+        target: /var/lib/postgresql/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres -d calure
+      timeout: 3s
+      interval: 5s
+      retries: 20
+networks:
+  default:
+    name: calure_default
+volumes:
+  calure_backups:
+    name: calure_calure_backups
+  calure_pgdata:
+    name: calure_calure_pgdata

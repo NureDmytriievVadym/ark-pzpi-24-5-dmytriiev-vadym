@@ -1,0 +1,45 @@
+digraph usecase {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=0.85, fontname="DejaVu Sans", bgcolor="white", pad=0.3];
+  node [fontname="DejaVu Sans", fontsize=11, color="#334155"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  owner [shape=box, style="rounded,filled", fillcolor="#17223b", fontcolor="white", color="#17223b", label="Власник\nтаймера"];
+  admin [shape=box, style="rounded,filled", fillcolor="#0f766e", fontcolor="white", color="#0f766e", label="Адміністратор\nкоманди (Web)"];
+  server [shape=box, style="rounded,filled", fillcolor="#b45309", fontcolor="white", color="#b45309", label="Сервер Calure\n(REST API / IoT)"];
+
+  subgraph cluster_system {
+    label="ESP32 Calure Timer";
+    style="rounded,filled";
+    fillcolor="#f8fafc";
+    color="#64748b";
+    fontname="DejaVu Sans";
+    fontsize=13;
+
+    uc_wifi [shape=ellipse, style=filled, fillcolor="#eff6ff", label="Налаштувати Wi-Fi\nта адресу сервера"];
+    uc_pair [shape=ellipse, style=filled, fillcolor="#eff6ff", label="Підключити пристрій\nза кодом"];
+    uc_settings [shape=ellipse, style=filled, fillcolor="#eff6ff", label="Змінити налаштування\n(BLE або сервер)"];
+    uc_sync_tasks [shape=ellipse, style=filled, fillcolor="#f0fdfa", label="Синхронізувати\nсписок задач"];
+    uc_select [shape=ellipse, style=filled, fillcolor="#f0fdfa", label="Вибрати задачу\nенкодером"];
+    uc_timer [shape=ellipse, style=filled, fillcolor="#fefce8", label="Керувати таймером:\nстарт / пауза / стоп"];
+    uc_deadline [shape=ellipse, style=filled, fillcolor="#f0fdfa", label="Показати найближчий\nдедлайн і стан зв'язку"];
+    uc_offline [shape=ellipse, style=filled, fillcolor="#fef2f2", label="Зберегти події\nв офлайн-журналі"];
+    uc_push [shape=ellipse, style=filled, fillcolor="#f0fdfa", label="Надіслати журнал\nподій на сервер"];
+  }
+
+  owner -> uc_wifi
+  owner -> uc_settings
+  owner -> uc_select
+  owner -> uc_timer
+  owner -> uc_push
+  admin -> uc_pair
+  admin -> uc_settings
+  uc_pair -> uc_sync_tasks
+  uc_timer -> uc_offline
+  uc_timer -> uc_deadline
+  uc_select -> uc_deadline
+  uc_push -> uc_offline [dir=back, style=dashed, label="include"]
+  uc_sync_tasks -> server
+  uc_push -> server
+  server -> uc_settings
+  uc_pair -> server
+}

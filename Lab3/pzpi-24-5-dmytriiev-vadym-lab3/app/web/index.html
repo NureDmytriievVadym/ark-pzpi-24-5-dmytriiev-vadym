@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calure — спільний планувальник навчання</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <section id="auth-view" class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark">C</span>
+          <div>
+            <h1>Calure</h1>
+            <p data-i18n="auth.tagline">Спільний планувальник навчання</p>
+          </div>
+        </div>
+        <div class="auth-lang">
+          <button type="button" class="link-btn" id="auth-lang-uk">УКР</button>
+          <span>·</span>
+          <button type="button" class="link-btn" id="auth-lang-en">ENG</button>
+        </div>
+        <form id="login-form" class="stack">
+          <label>
+            <span data-i18n="auth.email">Електронна пошта</span>
+            <input id="login-email" type="email" required autocomplete="username" placeholder="vadym@calure.local" />
+          </label>
+          <label>
+            <span data-i18n="auth.password">Пароль</span>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="password123" />
+          </label>
+          <button type="submit" class="btn primary" data-i18n="auth.login">Увійти</button>
+          <p class="form-error" id="login-error"></p>
+        </form>
+        <p class="auth-hint" data-i18n="auth.hint">Демонстраційний доступ: vadym@calure.local / password123</p>
+      </div>
+    </section>
+
+    <div id="app-view" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark">C</span>
+          <div>
+            <strong>Calure</strong>
+            <small data-i18n="auth.tagline">Спільний планувальник навчання</small>
+          </div>
+        </div>
+        <nav id="nav" class="nav">
+          <button type="button" data-view="dashboard" class="nav-item active"><span>◫</span><span data-i18n="nav.dashboard">Огляд</span></button>
+          <button type="button" data-view="tasks" class="nav-item"><span>☑</span><span data-i18n="nav.tasks">Задачі</span></button>
+          <button type="button" data-view="plans" class="nav-item"><span>◈</span><span data-i18n="nav.plans">Плани</span></button>
+          <button type="button" data-view="calendar" class="nav-item"><span>▤</span><span data-i18n="nav.calendar">Календар</span></button>
+          <button type="button" data-view="documents" class="nav-item"><span>⌕</span><span data-i18n="nav.documents">Документи</span></button>
+          <button type="button" data-view="time" class="nav-item"><span>◷</span><span data-i18n="nav.time">Час</span></button>
+          <button type="button" data-view="devices" class="nav-item"><span>⌘</span><span data-i18n="nav.devices">Пристрої</span></button>
+          <button type="button" data-view="admin" class="nav-item" id="nav-admin"><span>⚙</span><span data-i18n="nav.admin">Адміністрування</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div id="user-chip" class="user-chip"></div>
+          <button type="button" class="btn ghost small" id="logout-btn" data-i18n="auth.logout">Вийти</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="view-eyebrow">Calure</p>
+            <h2 id="view-title" data-i18n="nav.dashboard">Огляд</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="inline-field">
+              <span data-i18n="common.team">Команда</span>
+              <select id="team-select"></select>
+            </label>
+            <button type="button" class="btn ghost small" id="lang-btn">EN</button>
+          </div>
+        </header>
+        <div id="toast" class="toast hidden"></div>
+        <div id="content" class="content"></div>
+      </main>
+    </div>
+
+    <dialog id="modal" class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button type="button" class="icon-btn" id="modal-close">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

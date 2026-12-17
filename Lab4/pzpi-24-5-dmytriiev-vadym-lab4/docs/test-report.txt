@@ -1,0 +1,11 @@
+g++ -std=c++17 -O2 -Wall -Wextra -I firmware/calure_timer tests/test_core.cpp firmware/calure_timer/calure_core.cpp firmware/calure_timer/json.cpp -o build/test_core
+build/test_core
+[test] JSON parser and serializer
+[test] Device settings validation and serialization
+[test] ISO-8601 parsing, local formatting and duration
+[test] Task urgency scoring and nearest deadline
+[test] Timer state machine and pause/resume
+[test] Offline journal idempotency and protocol JSON
+[test] Server payload parsing
+
+131/131 checks passed. ALL TESTS PASSED

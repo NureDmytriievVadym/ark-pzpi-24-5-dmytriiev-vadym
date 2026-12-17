@@ -1,0 +1,2 @@
+-rw-r--r--. 1 ratest ratest 54K Dec 17 12:48 /tmp/calure_lab5_runtime/backups/calure-pg-20261217-104845.dump
+Dump saved: /tmp/calure_lab5_runtime/backups/calure-pg-20261217-104845.dump

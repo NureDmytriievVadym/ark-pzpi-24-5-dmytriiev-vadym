@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1240" viewBox="0 0 1420 1240" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1420" height="1240" fill="#ffffff"/>
+<rect x="15.0" y="34" width="230" height="54" rx="8" fill="#17223b" stroke="#17223b"/>
+<text x="130" y="63.5" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Клієнт (Web / Android)</text>
+<line x1="130" y1="88" x2="130" y2="1206" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="123" y="110" width="14" height="1088" rx="3" fill="#e2e8f0" opacity="0.72"/>
+<rect x="315.0" y="34" width="230" height="54" rx="8" fill="#17223b" stroke="#17223b"/>
+<text x="430" y="63.5" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">REST API (FastAPI)</text>
+<line x1="430" y1="88" x2="430" y2="1206" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="423" y="110" width="14" height="1088" rx="3" fill="#e2e8f0" opacity="0.72"/>
+<rect x="585.0" y="34" width="230" height="54" rx="8" fill="#17223b" stroke="#17223b"/>
+<text x="700" y="63.5" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">JWT / RBAC</text>
+<line x1="700" y1="88" x2="700" y2="1206" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="693" y="110" width="14" height="1088" rx="3" fill="#e2e8f0" opacity="0.72"/>
+<rect x="855.0" y="34" width="230" height="54" rx="8" fill="#17223b" stroke="#17223b"/>
+<text x="970" y="63.5" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Сервіс планування</text>
+<line x1="970" y1="88" x2="970" y2="1206" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="963" y="110" width="14" height="1088" rx="3" fill="#e2e8f0" opacity="0.72"/>
+<rect x="1145.0" y="34" width="230" height="54" rx="8" fill="#17223b" stroke="#17223b"/>
+<text x="1260" y="63.5" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">PostgreSQL</text>
+<line x1="1260" y1="88" x2="1260" y2="1206" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="1253" y="110" width="14" height="1088" rx="3" fill="#e2e8f0" opacity="0.72"/>
+<text x="24" y="26" font-size="13" font-weight="700" fill="#182238">UML-діаграма взаємодії: генерація та погодження плану задач</text>
+<line x1="130" y1="190" x2="430" y2="190" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="430,190 419,184 419,196" fill="#1d4ed8"/>
+<text x="280.0" y="179" text-anchor="middle" font-size="12" fill="#182238">POST /teams/{id}/plans/generate</text>
+<line x1="430" y1="248" x2="700" y2="248" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="700,248 689,242 689,254" fill="#1d4ed8"/>
+<text x="565.0" y="237" text-anchor="middle" font-size="12" fill="#182238">decode JWT, перевірка ролі</text>
+<line x1="700" y1="306" x2="430" y2="306" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="430,306 441,300 441,312" fill="#0f766e"/>
+<text x="565.0" y="295" text-anchor="middle" font-size="12" fill="#182238">роль member / admin / owner</text>
+<line x1="430" y1="364" x2="970" y2="364" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="970,364 959,358 959,370" fill="#1d4ed8"/>
+<text x="700.0" y="353" text-anchor="middle" font-size="12" fill="#182238">generate_schedule(team_id, start_date, capacity)</text>
+<line x1="970" y1="422" x2="1260" y2="422" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="1260,422 1249,416 1249,428" fill="#1d4ed8"/>
+<text x="1115.0" y="411" text-anchor="middle" font-size="12" fill="#182238">SELECT tasks, task_dependencies, team_members</text>
+<line x1="1260" y1="480" x2="970" y2="480" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="970,480 981,474 981,486" fill="#0f766e"/>
+<text x="1115.0" y="469" text-anchor="middle" font-size="12" fill="#182238">активні задачі та зв'язки</text>
+<path d="M 970 530 h 42 v 36 h -42" fill="none" stroke="#1d4ed8" stroke-width="1.7"/>
+<polygon points="970,566 980,561 980,571" fill="#1d4ed8"/>
+<text x="1022" y="538" font-size="12" fill="#182238">топологічне сортування, розрахунок пріоритетів,</text>
+<text x="1022" y="554" font-size="12" fill="#182238">розподіл часу за днями</text>
+<line x1="970" y1="624" x2="430" y2="624" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="430,624 441,618 441,630" fill="#0f766e"/>
+<text x="700.0" y="613" text-anchor="middle" font-size="12" fill="#182238">snapshot {entries, unscheduled, total_planned_minutes}</text>
+<line x1="430" y1="682" x2="1260" y2="682" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="1260,682 1249,676 1249,688" fill="#1d4ed8"/>
+<text x="845.0" y="671" text-anchor="middle" font-size="12" fill="#182238">INSERT plans (version + 1), audit_logs; COMMIT</text>
+<line x1="1260" y1="740" x2="430" y2="740" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="430,740 441,734 441,746" fill="#0f766e"/>
+<text x="845.0" y="729" text-anchor="middle" font-size="12" fill="#182238">PlanRead</text>
+<line x1="430" y1="798" x2="130" y2="798" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="130,798 141,792 141,804" fill="#0f766e"/>
+<text x="280.0" y="787" text-anchor="middle" font-size="12" fill="#182238">201 Created: чернетка плану</text>
+<line x1="130" y1="856" x2="430" y2="856" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="430,856 419,850 419,862" fill="#1d4ed8"/>
+<text x="280.0" y="845" text-anchor="middle" font-size="12" fill="#182238">POST /plans/{id}/approve</text>
+<line x1="430" y1="914" x2="700" y2="914" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="700,914 689,908 689,920" fill="#1d4ed8"/>
+<text x="565.0" y="903" text-anchor="middle" font-size="12" fill="#182238">перевірка ролі owner / admin</text>
+<line x1="700" y1="972" x2="430" y2="972" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="430,972 441,966 441,978" fill="#0f766e"/>
+<text x="565.0" y="961" text-anchor="middle" font-size="12" fill="#182238">доступ дозволено</text>
+<line x1="430" y1="1030" x2="1260" y2="1030" stroke="#1d4ed8" stroke-width="1.8"/>
+<polygon points="1260,1030 1249,1024 1249,1036" fill="#1d4ed8"/>
+<text x="845.0" y="1004" text-anchor="middle" font-size="12" fill="#182238">UPDATE plans: попередній -&gt; superseded,</text>
+<text x="845.0" y="1019" text-anchor="middle" font-size="12" fill="#182238">поточний -&gt; approved; INSERT audit_logs; COMMIT</text>
+<line x1="1260" y1="1088" x2="430" y2="1088" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="430,1088 441,1082 441,1094" fill="#0f766e"/>
+<text x="845.0" y="1077" text-anchor="middle" font-size="12" fill="#182238">PlanRead (approved)</text>
+<line x1="430" y1="1146" x2="130" y2="1146" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="8 5"/>
+<polygon points="130,1146 141,1140 141,1152" fill="#0f766e"/>
+<text x="280.0" y="1135" text-anchor="middle" font-size="12" fill="#182238">200 OK: план погоджено</text>
+</svg>

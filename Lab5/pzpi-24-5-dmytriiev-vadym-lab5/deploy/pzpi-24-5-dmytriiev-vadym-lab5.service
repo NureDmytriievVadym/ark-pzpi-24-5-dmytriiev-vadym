@@ -1,0 +1,22 @@
+[Unit]
+Description=Calure API (FastAPI) and web console
+After=network.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=calure
+Group=calure
+WorkingDirectory=/opt/calure/Lab3/pzpi-24-5-dmytriiev-vadym-lab3
+EnvironmentFile=/opt/calure/calure.env
+ExecStartPre=/opt/calure/.venv/bin/alembic upgrade head
+ExecStart=/opt/calure/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

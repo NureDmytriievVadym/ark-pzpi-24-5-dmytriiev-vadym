@@ -1,0 +1,103 @@
+Server: http://127.0.0.1:8000
+$ calure_iot_sim pair RYYT38QS ESP32 E2E Timer esp32-e2e-c5d0acbb
+Paired successfully.
+  device_id=07c9ece2-7091-41ad-9e22-0c9bf5d16ca3
+  team_id=de32bd2d-1183-43c1-be7d-52b34f4dd7ec
+  token=calure_dev_UpTME… (stored locally; only SHA-256 hash is on the server)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=60 work_minutes=25 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim sync pull
+Synced 1 tasks from server.
+  nearest deadline: ESP32: інтеграційна перевірка таймера at 18.12.2026 12:42
+  recommended task: ESP32: інтеграційна перевірка таймера (score 91.4)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=60 work_minutes=25 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim settings set brightness 999
+Error: brightness must be between 1 and 100
+$ calure_iot_sim settings set brightness 80
+Saved setting brightness=80.
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=80 work_minutes=25 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim settings set work_minutes 50
+Saved setting work_minutes=50.
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=80 work_minutes=50 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim settings set locale en
+Saved setting locale=en.
+Settings:
+  locale=en timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=80 work_minutes=50 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim sync pull
+Synced 1 tasks from server.
+  nearest deadline: ESP32: інтеграційна перевірка таймера at 18.12.2026 12:42
+  recommended task: ESP32: інтеграційна перевірка таймера (score 91.4)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=75 work_minutes=45 break_minutes=10
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+$ calure_iot_sim tasks
+Cached tasks (sorted by urgency score):
+  1. * ESP32: інтеграційна перевірка таймера [in_progress, critical, score 91.4] due 18.12.2026 12:42
+            id=aaa48032
+$ calure_iot_sim select 1
+Selected task: ESP32: інтеграційна перевірка таймера [aaa48032]. Pending events: 1
+$ calure_iot_sim net off
+Network is OFF (offline mode). Timer events stay in the journal.
+$ calure_iot_sim timer start
+Timer started for 'ESP32: інтеграційна перевірка таймера' at 17.12.2026 12:42. Event queued (pending=2).
+$ calure_iot_sim timer pause
+Timer paused at 00:02. Event queued (pending=3).
+$ calure_iot_sim timer resume
+Timer resumed. Event queued (pending=4).
+$ calure_iot_sim timer stop
+Timer stopped. Active duration: 00:03 (3 s).
+  active window: 17.12.2026 12:42 – 17.12.2026 12:42
+  timer_stopped event queued (pending=5).
+$ calure_iot_sim events
+Offline journal (5 events, 5 pending):
+  1. task_selected | sim-44461-1797504157-1 | task=aaa48032 | at 17.12.2026 12:42 | pending | attempts=0
+  2. timer_started | sim-44463-1797504157-1 | task=aaa48032 | at 17.12.2026 12:42 | pending | attempts=0
+  3. timer_paused | sim-44466-1797504159-1 | task=aaa48032 | at 17.12.2026 12:42 | pending | attempts=0
+  4. timer_resumed | sim-44467-1797504159-1 | task=aaa48032 | at 17.12.2026 12:42 | pending | attempts=0
+  5. timer_stopped | sim-44468-1797504160-1 | task=aaa48032 | at 17.12.2026 12:42 | pending | attempts=0 | duration=00:03
+$ calure_iot_sim sync push
+Network error: Network is disabled (offline mode). Use 'net on' to restore.
+Events remain in the offline journal (pending=5).
+$ calure_iot_sim net on
+Network is ON.
+$ calure_iot_sim sync push
+Uploaded 5 events: accepted=5 duplicate=0 rejected=0
+  sim-44461-1797504157-1 -> accepted
+  sim-44463-1797504157-1 -> accepted
+  sim-44466-1797504159-1 -> accepted
+  sim-44467-1797504159-1 -> accepted
+  sim-44468-1797504160-1 -> accepted (session 34815eb3)
+$ calure_iot_sim events
+Offline journal (5 events, 0 pending):
+  1. task_selected | sim-44461-1797504157-1 | task=aaa48032 | at 17.12.2026 12:42 | synced | attempts=2
+  2. timer_started | sim-44463-1797504157-1 | task=aaa48032 | at 17.12.2026 12:42 | synced | attempts=2
+  3. timer_paused | sim-44466-1797504159-1 | task=aaa48032 | at 17.12.2026 12:42 | synced | attempts=2
+  4. timer_resumed | sim-44467-1797504159-1 | task=aaa48032 | at 17.12.2026 12:42 | synced | attempts=2
+  5. timer_stopped | sim-44468-1797504160-1 | task=aaa48032 | at 17.12.2026 12:42 | synced | attempts=2 | duration=00:03
+$ calure_iot_sim sync pull
+Synced 1 tasks from server.
+  nearest deadline: ESP32: інтеграційна перевірка таймера at 18.12.2026 12:42
+  recommended task: ESP32: інтеграційна перевірка таймера (score 91.4)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=75 work_minutes=45 break_minutes=10
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+E2E IoT RESULT: PASS
+  device=07c9ece2-7091-41ad-9e22-0c9bf5d16ca3
+  session=34815eb3-1a8f-43f2-8f0f-fea4645a6c82 source=esp32 duration=3s
+  events=5 accepted, plan_fact.sessions_total=1
