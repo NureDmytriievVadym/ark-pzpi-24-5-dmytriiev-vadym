@@ -1,0 +1,158 @@
+Calure deployment E2E demo against http://127.0.0.1:8000
+
+[1] Deployment health and web console
+  ok: GET /health
+  ok: web console HTML
+  ok: web console assets and uk/en i18n
+  ok: OpenAPI specification
+
+[2] Authentication and team context
+  ok: owner login
+  ok: superuser profile
+  ok: team list
+  team: ПЗПІ-24-5 · Calure (21b3765d-e38b-45bb-85a6-092cdb33f438)
+  ok: iCalendar export
+  ok: member login
+  ok: RBAC denies admin stats to member
+
+[3] Business logic: conflicts, priorities, plan draft and approval
+  ok: conflict detection
+  ok: overload conflict present
+  ok: suggestions are advisory
+  ok: priority ranking
+  top priority: Лабораторна №2: ER-діаграма score=77.1
+  ok: generate plan draft
+  ok: schedule entries generated
+  ok: plan comment added
+  ok: plan approved
+  ok: newest plan first
+  ok: previous approved plan superseded
+
+[4] LLM field confirmation (human in the loop)
+  ok: documents list
+  ok: extracted fields list
+  ok: field confirmed
+
+[5] Administration: settings, backup, restore, export, audit, certificates
+  ok: admin statistics
+  ok: default settings
+  ok: settings updated
+  ok: backup created
+  ok: temporary task created
+  ok: settings changed after backup
+  ok: backup restored
+  ok: restore rolled back temporary task
+  ok: restore rolled back settings
+  ok: settings normalized back
+  ok: JSON export
+  ok: backup list
+  ok: audit contains restore
+  ok: certificate status endpoint
+  certificates: configured=True items=1
+
+[6] IoT device pairing, settings sync and offline timer events
+  ok: pairing code created
+$ calure_iot_sim pair VVEDP57P ESP32 Lab5 Timer esp32-lab5-d7f2c5a5
+Paired successfully.
+  device_id=2cf2b37e-1659-4b9c-bfdd-8b572fe26e9f
+  team_id=21b3765d-e38b-45bb-85a6-092cdb33f438
+  token=calure_dev_qVecF… (stored locally; only SHA-256 hash is on the server)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=60 work_minutes=25 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+  ok: simulator pair VVEDP57P ESP32 Lab5 Timer esp32-lab5-d7f2c5a5
+  ok: simulator paired
+  ok: device listed
+$ calure_iot_sim sync pull
+Synced 4 tasks from server.
+  nearest deadline: Лабораторна №2: ER-діаграма at 18.12.2026 12:48
+  recommended task: Лабораторна №2: ER-діаграма (score 83.9)
+Settings:
+  locale=uk timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=60 work_minutes=25 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+  ok: simulator sync pull
+  ok: tasks pulled by simulator
+  ok: device settings updated on server
+$ calure_iot_sim sync pull
+Synced 4 tasks from server.
+  nearest deadline: Лабораторна №2: ER-діаграма at 18.12.2026 12:48
+  recommended task: Лабораторна №2: ER-діаграма (score 83.9)
+Settings:
+  locale=en timezone=Europe/Kyiv utc_offset_minutes=120
+  brightness=78 work_minutes=45 break_minutes=5
+  sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+  ok: simulator sync pull
+  ok: settings delivered to device
+$ calure_iot_sim select 1
+Selected task: Лабораторна №2: ER-діаграма [cdcaa074]. Pending events: 1
+  ok: simulator select 1
+$ calure_iot_sim net off
+Network is OFF (offline mode). Timer events stay in the journal.
+  ok: simulator net off
+$ calure_iot_sim timer start
+Timer started for 'Лабораторна №2: ER-діаграма' at 17.12.2026 12:48. Event queued (pending=2).
+  ok: simulator timer start
+$ calure_iot_sim timer pause
+Timer paused at 00:01. Event queued (pending=3).
+  ok: simulator timer pause
+$ calure_iot_sim timer resume
+Timer resumed. Event queued (pending=4).
+  ok: simulator timer resume
+$ calure_iot_sim timer stop
+Timer stopped. Active duration: 00:02 (2 s).
+  active window: 17.12.2026 12:48 – 17.12.2026 12:48
+  timer_stopped event queued (pending=5).
+  ok: simulator timer stop
+  ok: offline timer event queued
+$ calure_iot_sim events
+Offline journal (5 events, 5 pending):
+  1. task_selected | sim-46554-1797504517-1 | task=cdcaa074 | at 17.12.2026 12:48 | pending | attempts=0
+  2. timer_started | sim-46556-1797504517-1 | task=cdcaa074 | at 17.12.2026 12:48 | pending | attempts=0
+  3. timer_paused | sim-46558-1797504518-1 | task=cdcaa074 | at 17.12.2026 12:48 | pending | attempts=0
+  4. timer_resumed | sim-46559-1797504519-1 | task=cdcaa074 | at 17.12.2026 12:48 | pending | attempts=0
+  5. timer_stopped | sim-46560-1797504520-1 | task=cdcaa074 | at 17.12.2026 12:48 | pending | attempts=0 | duration=00:02
+  ok: simulator events
+  ok: journal holds pending events
+$ calure_iot_sim sync push
+Network error: Network is disabled (offline mode). Use 'net on' to restore.
+Events remain in the offline journal (pending=5).
+  ok: simulator sync push
+  ok: offline push rejected by simulated network
+$ calure_iot_sim net on
+Network is ON.
+  ok: simulator net on
+$ calure_iot_sim sync push
+Uploaded 5 events: accepted=5 duplicate=0 rejected=0
+  sim-46554-1797504517-1 -> accepted
+  sim-46556-1797504517-1 -> accepted
+  sim-46558-1797504518-1 -> accepted
+  sim-46559-1797504519-1 -> accepted
+  sim-46560-1797504520-1 -> accepted (session fbc96cf3)
+  ok: simulator sync push
+  ok: events uploaded after reconnect
+$ calure_iot_sim events
+Offline journal (5 events, 0 pending):
+  1. task_selected | sim-46554-1797504517-1 | task=cdcaa074 | at 17.12.2026 12:48 | synced | attempts=2
+  2. timer_started | sim-46556-1797504517-1 | task=cdcaa074 | at 17.12.2026 12:48 | synced | attempts=2
+  3. timer_paused | sim-46558-1797504518-1 | task=cdcaa074 | at 17.12.2026 12:48 | synced | attempts=2
+  4. timer_resumed | sim-46559-1797504519-1 | task=cdcaa074 | at 17.12.2026 12:48 | synced | attempts=2
+  5. timer_stopped | sim-46560-1797504520-1 | task=cdcaa074 | at 17.12.2026 12:48 | synced | attempts=2 | duration=00:02
+  ok: simulator events
+  ok: journal marked synced
+  ok: esp32 time session created
+  esp32 session fbc96cf3-9caf-47a0-9b82-524c44e05afe duration=2s
+  ok: five device events stored
+  ok: plan/fact includes ESP32 session
+
+[7] Personal profile localization round-trip
+  ok: locale switched to en
+  ok: locale returned to uk
+
+Deployment E2E RESULT: PASS
+  team=21b3765d-e38b-45bb-85a6-092cdb33f438
+  plan v3 approved, comments tested
+  backup=calure-backup-20261217-104837-18b08704.json restored successfully
+  device=2cf2b37e-1659-4b9c-bfdd-8b572fe26e9f, esp32 session duration=2s
+  audit entries shown=8

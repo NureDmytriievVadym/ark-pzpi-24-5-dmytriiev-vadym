@@ -1,0 +1,37 @@
+digraph activity {
+  graph [rankdir=TB, splines=ortho, nodesep=0.45, ranksep=0.42, bgcolor="white", fontname="DejaVu Sans", pad=0.25];
+  node [fontname="DejaVu Sans", fontsize=11, color="#334155", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  start [shape=circle, label="", style=filled, fillcolor="#17223b", width=0.28, fixedsize=true];
+  auth [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#2563eb", label="Отримати запит REST API\nта перевірити JWT-токен"];
+  role [shape=diamond, style=filled, fillcolor="#fff7ed", color="#c2410c", label="Користувач має\nпотрібну роль?", width=2.5, height=1.0];
+  deny [shape=box, style="rounded,filled", fillcolor="#fef2f2", color="#b91c1c", label="Повернути HTTP 403"];
+  load [shape=box, style="rounded,filled", fillcolor="#f8fafc", label="Завантажити активні задачі,\nзалежності, оцінки та дедлайни"];
+  branch [shape=diamond, style=filled, fillcolor="#ecfeff", color="#0f766e", label="Обрана операція", width=2.1, height=1.0];
+  conflicts [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="Виявити конфлікти:\nперетин дедлайнів, перевантаження,\nпорушення залежностей, прострочення"];
+  suggestions [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="Сформувати пропозиції\nбез автоматичного застосування"];
+  plan [shape=box, style="rounded,filled", fillcolor="#fefce8", color="#a16207", label="Топологічно впорядкувати задачі\nза пріоритетом і залежностями"];
+  allocate [shape=box, style="rounded,filled", fillcolor="#fefce8", color="#a16207", label="Розподілити час у межах\nденної ємності виконавців"];
+  unscheduled [shape=box, style="rounded,filled", fillcolor="#fff7ed", color="#c2410c", label="Позначити задачі без оцінки\nабо з циклом як unscheduled"];
+  draft [shape=box, style="rounded,filled", fillcolor="#f5f3ff", color="#6d28d9", label="Створити чернетку плану\nз новою версією та записом аудиту"];
+  response [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#2563eb", label="Зафіксувати транзакцію\nта повернути JSON-відповідь"];
+  stop [shape=doublecircle, label="", style=filled, fillcolor="#17223b", color="#17223b", width=0.26];
+
+  start -> auth;
+  auth -> role;
+  role -> deny [label="ні"];
+  deny -> stop;
+  role -> load [label="так"];
+  load -> branch;
+  branch -> conflicts [label="conflicts"];
+  conflicts -> suggestions;
+  suggestions -> response;
+  branch -> plan [label="plans/generate"];
+  plan -> allocate;
+  allocate -> unscheduled [style=dashed, label="є пропуски"];
+  allocate -> draft;
+  unscheduled -> draft;
+  draft -> response;
+  response -> stop;
+}

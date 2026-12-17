@@ -1,0 +1,6 @@
+Checking http://127.0.0.1:8000
+  /health          {"status":"ok","service":"Calure API"}
+  /                web console OK
+  /docs            Swagger UI OK
+  /openapi.json    OpenAPI OK
+Smoke test: PASS

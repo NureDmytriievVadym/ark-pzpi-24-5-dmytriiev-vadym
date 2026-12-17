@@ -1,0 +1,57 @@
+digraph activity {
+  graph [rankdir=TB, splines=true, nodesep=0.4, ranksep=0.38, fontname="DejaVu Sans", bgcolor="white", pad=0.25];
+  node [fontname="DejaVu Sans", fontsize=11, color="#334155"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  start [shape=circle, label="", style=filled, fillcolor="#17223b", width=0.28, fixedsize=true];
+  boot [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#2563eb", label="Завантажити налаштування з NVS,\nжурнал з LittleFS і список задач"];
+  wifi [shape=diamond, style=filled, fillcolor="#fff7ed", color="#c2410c", label="Wi-Fi\nпідключено?", width=1.9, height=0.85];
+  offline_display [shape=box, style="rounded,filled", fillcolor="#fef2f2", color="#b91c1c", label="Показати офлайн-стан,\nпрацювати з локальним кешем"];
+  paired [shape=diamond, style=filled, fillcolor="#ecfeff", color="#0f766e", label="Пристрій\nпідключено?", width=2.0, height=0.85];
+  pair_wait [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#2563eb", label="Отримати код через BLE,\nPOST /iot/pair, зберегти токен"];
+  sync [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="GET /iot/tasks, heartbeat;\nоновити задачі й налаштування"];
+  idle [shape=box, style="rounded,filled", fillcolor="#f8fafc", label="Показати рекомендовану задачу,\nнайближчий дедлайн, час і статус"];
+  input [shape=diamond, style=filled, fillcolor="#fefce8", color="#a16207", label="Подія:\nенкодер / кнопка / BLE", width=2.2, height=0.95];
+  rotate [shape=box, style="rounded,filled", fillcolor="#fefce8", color="#a16207", label="Вибрати іншу задачу\n(подія task_selected)"];
+
+  subgraph cluster_timer {
+    label="";
+    style="rounded,dashed";
+    color="#94a3b8";
+    pause_chk [shape=diamond, style=filled, fillcolor="#fefce8", color="#a16207", label="Таймер\nпрацює?", width=1.75, height=0.8];
+    run [shape=box, style="rounded,filled", fillcolor="#ecfdf5", color="#0f766e", label="Відлік активного часу;\nпауза виключається з тривалості"];
+  }
+  stop [shape=box, style="rounded,filled", fillcolor="#f5f3ff", color="#6d28d9", label="Обчислити активну тривалість,\nдодати timer_stopped у журнал"];
+  save [shape=box, style="rounded,filled", fillcolor="#fff7ed", color="#c2410c", label="Зберегти журнал у LittleFS;\nоновити дисплей і BLE-статус"];
+  online [shape=diamond, style=filled, fillcolor="#ecfeff", color="#0f766e", label="Мережа\nдоступна?", width=1.75, height=0.8];
+  push [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="POST /iot/events;\nдля timer_stopped сервер створює сесію ESP32"];
+  result [shape=diamond, style=filled, fillcolor="#ecfeff", color="#0f766e", label="Відповідь\nподії", width=1.75, height=0.8];
+  mark [shape=box, style="rounded,filled", fillcolor="#ecfdf5", color="#047857", label="accepted / duplicate -> synced;\nrejected -> зберегти причину"];
+  retry [shape=box, style="rounded,filled", fillcolor="#fef2f2", color="#b91c1c", label="Залишити подію pending\nдо наступної синхронізації"];
+  stopnode [shape=doublecircle, label="", style=filled, fillcolor="#17223b", color="#17223b", width=0.26];
+
+  start -> boot -> wifi;
+  wifi -> offline_display [label="ні"];
+  wifi -> paired [label="так"];
+  offline_display -> idle;
+  paired -> pair_wait [label="ні"];
+  pair_wait -> sync;
+  paired -> sync [label="так"];
+  sync -> idle;
+  idle -> input;
+  input -> rotate [label="обертання"];
+  rotate -> idle;
+  input -> pause_chk [label="коротке натискання"];
+  pause_chk -> run [label="ні (старт)"];
+  run -> idle [label="повторне натискання:\nпауза / продовження"];
+  input -> stop [label="довге натискання\nабо STOP"];
+  stop -> save -> online;
+  online -> retry [label="ні"];
+  retry -> idle;
+  online -> push [label="так"];
+  push -> result;
+  result -> mark [label="200 OK"];
+  mark -> idle;
+  result -> retry [label="помилка мережі"];
+  idle -> stopnode [style=dashed, label="вимкнення"];
+}

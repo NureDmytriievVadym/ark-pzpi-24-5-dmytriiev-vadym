@@ -1,0 +1,80 @@
+references:
+  - id: docker
+    type: webpage
+    author:
+      - literal: "Docker Inc."
+    title: "Docker Documentation"
+    URL: "https://docs.docker.com/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: compose
+    type: webpage
+    author:
+      - literal: "Docker Inc."
+    title: "Docker Compose Documentation"
+    URL: "https://docs.docker.com/compose/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: nginx
+    type: webpage
+    author:
+      - literal: "NGINX"
+    title: "NGINX Documentation"
+    URL: "https://nginx.org/en/docs/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: uvicorn
+    type: webpage
+    author:
+      - literal: "Encode"
+    title: "Uvicorn Documentation"
+    URL: "https://www.uvicorn.org/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: postgresql
+    type: webpage
+    author:
+      - literal: "PostgreSQL Global Development Group"
+    title: "PostgreSQL 18 Documentation"
+    URL: "https://www.postgresql.org/docs/18/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: fastapi
+    type: webpage
+    author:
+      - literal: "FastAPI"
+    title: "FastAPI Documentation"
+    URL: "https://fastapi.tiangolo.com/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: systemd
+    type: webpage
+    author:
+      - literal: "systemd"
+    title: "systemd.service manual"
+    URL: "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: openssl
+    type: webpage
+    author:
+      - literal: "OpenSSL"
+    title: "OpenSSL Documentation"
+    URL: "https://docs.openssl.org/master/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]

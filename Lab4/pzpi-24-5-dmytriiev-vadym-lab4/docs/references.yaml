@@ -1,0 +1,60 @@
+references:
+  - id: arduino
+    type: webpage
+    author:
+      - literal: "Arduino"
+    title: "Arduino Language Reference"
+    URL: "https://docs.arduino.cc/language-reference/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: esp32
+    type: webpage
+    author:
+      - literal: "Espressif Systems"
+    title: "ESP32 Arduino Core Documentation"
+    URL: "https://docs.espressif.com/projects/arduino-esp32/en/latest/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: platformio
+    type: webpage
+    author:
+      - literal: "PlatformIO"
+    title: "PlatformIO Documentation"
+    URL: "https://docs.platformio.org/"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: rfc8259
+    type: webpage
+    author:
+      - literal: "Internet Engineering Task Force"
+    title: "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format"
+    URL: "https://www.rfc-editor.org/rfc/rfc8259"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: freertos
+    type: webpage
+    author:
+      - literal: "Amazon Web Services"
+    title: "FreeRTOS Documentation"
+    URL: "https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/00-Introduction"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]
+
+  - id: lab3
+    type: webpage
+    author:
+      - literal: "Дмитрієв Вадим"
+    title: "Calure server (Lab 3): REST API, IoT protocol and web console"
+    URL: "https://github.com/NureDmytriievVadym/ark-pzpi-24-5-dmytriiev-vadym/tree/main/Lab3/pzpi-24-5-dmytriiev-vadym-lab3"
+    accessed:
+      date-parts:
+        - [2026, 12, 17]

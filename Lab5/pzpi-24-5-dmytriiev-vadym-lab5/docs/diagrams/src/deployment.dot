@@ -1,0 +1,53 @@
+digraph deployment {
+  graph [rankdir=TB, splines=true, nodesep=0.35, ranksep=0.55, fontname="DejaVu Sans", bgcolor="white", pad=0.3, compound=true];
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  subgraph cluster_clients {
+    label="Клієнтські пристрої";
+    style="rounded,filled";
+    fillcolor="#f8fafc";
+    color="#64748b";
+    browser [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#2563eb", label="Браузер\nвебконсоль / Swagger UI"];
+    esp32 [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="ESP32 Calure Timer\nWi-Fi + BLE, офлайн-журнал"];
+    simulator [shape=box, style="rounded,filled", fillcolor="#f0fdfa", color="#0f766e", label="Host-симулятор\ncalure_iot_sim (C++17)"];
+    android [shape=box, style="rounded,dashed,filled", fillcolor="#ffffff", color="#94a3b8", label="Android-застосунок\n(наступні випуски)"];
+  }
+
+  subgraph cluster_host {
+    label="Сервер розгортання (Docker Compose / локальний стенд)";
+    style="rounded,filled";
+    fillcolor="#f1f5f9";
+    color="#334155";
+
+    nginx [shape=box, style="rounded,filled", fillcolor="#fff7ed", color="#c2410c", label="Nginx (профіль tls)\n:8080 HTTP / :8443 HTTPS\nTLS 1.2+"];
+    api [shape=box, style="rounded,filled", fillcolor="#17223b", fontcolor="white", color="#17223b", label="api (контейнер)\nFastAPI + Uvicorn :8000\nREST /api/v1, /iot, вебконсоль /"];
+    db [shape=box, style="rounded,filled", fillcolor="#ecfdf5", color="#047857", label="db (контейнер)\nPostgreSQL 18 :5432\nміграції Alembic"];
+    entrypoint [shape=note, style="filled", fillcolor="#eff6ff", color="#2563eb", label="entrypoint.sh:\nalembic upgrade head,\nseed_demo.py, uvicorn"];
+    backup_volume [shape=cylinder, style="filled", fillcolor="#fefce8", color="#a16207", label="volume calure_backups\nJSON-копії + SHA-256"];
+    pg_volume [shape=cylinder, style="filled", fillcolor="#ecfdf5", color="#047857", label="volume calure_pgdata\nдані PostgreSQL"];
+    certs [shape=folder, style="filled", fillcolor="#fff7ed", color="#c2410c", label="./certs\nserver.crt, server.key"];
+
+    subgraph cluster_local {
+      label="Альтернатива без Docker";
+      style="rounded,dashed";
+      color="#94a3b8";
+      local_pg [shape=box, style="rounded,filled", fillcolor="#ecfdf5", color="#047857", label="Вбудований кластер\nPostgreSQL 18 (/tmp)"];
+      local_api [shape=box, style="rounded,filled", fillcolor="#17223b", fontcolor="white", color="#17223b", label="Uvicorn у venv\n:8000"];
+    }
+  }
+
+  browser -> nginx [label="HTTPS/HTTP"];
+  esp32 -> nginx [label="HTTPS JSON"];
+  simulator -> nginx [label="HTTPS JSON"];
+  android -> nginx [style=dashed, label="заплановано"];
+  nginx -> api [label="proxy_pass"];
+  api -> db [label="SQL, psycopg :5432"];
+  entrypoint -> api [style=dashed, label="запуск"];
+  api -> backup_volume [label="backups"];
+  db -> pg_volume [label="дані"];
+  nginx -> certs [label="TLS"];
+  browser -> local_api [style=dotted, label="http://127.0.0.1:8000"];
+  simulator -> local_api [style=dotted, label="HTTP/HTTPS"];
+  local_api -> local_pg [label="SQL"];
+}
