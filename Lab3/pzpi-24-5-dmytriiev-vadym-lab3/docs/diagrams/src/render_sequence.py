@@ -1,53 +1,51 @@
-"""Render a UML sequence diagram for plan generation and approval as SVG."""
+"""Render a compact, readable UML sequence diagram as SVG/PNG."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from xml.sax.saxutils import escape
 
-WIDTH = 1420
-HEIGHT = 1240
-TOP = 34
+WIDTH = 620
+TOP = 12
+BOX_W = 140
+BOX_H = 42
+LIFE_TOP = 54
 PARTICIPANTS = [
-    ("client", "Клієнт (Web / Android)", 130),
-    ("api", "REST API (FastAPI)", 430),
-    ("security", "JWT / RBAC", 700),
-    ("planner", "Сервіс планування", 970),
-    ("db", "PostgreSQL", 1260),
+    ("client", ["Клієнт", "(Web / Android)"], 90),
+    ("api", ["REST API", "(FastAPI)"], 240),
+    ("planner", ["Сервіс", "планування"], 390),
+    ("db", ["PostgreSQL", ""], 540),
 ]
-BOX_W = 230
-BOX_H = 54
-LIFE_TOP = 118
 MESSAGES = [
-    ("client", "api", "POST /teams/{id}/plans/generate", "sync"),
-    ("api", "security", "decode JWT, перевірка ролі", "sync"),
-    ("security", "api", "роль member / admin / owner", "return"),
-    ("api", "planner", "generate_schedule(team_id, start_date, capacity)", "sync"),
-    ("planner", "db", "SELECT tasks, task_dependencies, team_members", "sync"),
-    ("db", "planner", "активні задачі та зв'язки", "return"),
-    ("planner", "planner", "топологічне сортування, розрахунок пріоритетів,\nрозподіл часу за днями", "self"),
-    ("planner", "api", "snapshot {entries, unscheduled, total_planned_minutes}", "return"),
-    ("api", "db", "INSERT plans (version + 1), audit_logs; COMMIT", "sync"),
-    ("db", "api", "PlanRead", "return"),
-    ("api", "client", "201 Created: чернетка плану", "return"),
-    ("client", "api", "POST /plans/{id}/approve", "sync"),
-    ("api", "security", "перевірка ролі owner / admin", "sync"),
-    ("security", "api", "доступ дозволено", "return"),
-    ("api", "db", "UPDATE plans: попередній -> superseded,\nпоточний -> approved; INSERT audit_logs; COMMIT", "sync"),
-    ("db", "api", "PlanRead (approved)", "return"),
-    ("api", "client", "200 OK: план погоджено", "return"),
+    ("client", "api", ["POST /teams/{id}/plans/generate"], "sync", 1),
+    ("api", "api", ["перевірка JWT і ролі"], "self", 1),
+    ("api", "planner", ["generate_schedule(team_id,", "start_date, capacity)"], "sync", 2),
+    ("planner", "db", ["SELECT tasks, task_dependencies,", "team_members"], "sync", 2),
+    ("db", "planner", ["задачі та зв'язки"], "return", 1),
+    ("planner", "planner", ["пріоритетне сортування,", "розподіл часу за днями"], "self", 2),
+    ("planner", "api", ["snapshot {entries, unscheduled,", "total_planned_minutes}"], "return", 2),
+    ("api", "db", ["INSERT plans (version + 1),", "audit_logs; COMMIT"], "sync", 2),
+    ("db", "api", ["PlanRead"], "return", 1),
+    ("api", "client", ["201 Created: чернетка плану"], "return", 1),
+    ("client", "api", ["POST /plans/{id}/approve"], "sync", 1),
+    ("api", "api", ["перевірка ролі owner / admin"], "self", 1),
+    ("api", "db", ["UPDATE plans: попередній → superseded,", "поточний → approved; INSERT audit_logs; COMMIT"], "sync", 2),
+    ("db", "api", ["PlanRead (approved)"], "return", 1),
+    ("api", "client", ["200 OK: план погоджено"], "return", 1),
 ]
 
 COLORS = {
-    "bg": "#ffffff",
     "ink": "#182238",
-    "muted": "#52span".replace("span", "475"),
+    "muted": "#475569",
     "line": "#cbd5e1",
     "box_fill": "#17223b",
-    "box_stroke": "#17223b",
-    "return": "#0f766e",
     "sync": "#1d4ed8",
+    "return": "#0f766e",
 }
+FONT = "DejaVu Sans, Arial, sans-serif"
+
+
+def esc(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def participant_x(key: str) -> int:
@@ -57,84 +55,59 @@ def participant_x(key: str) -> int:
     raise KeyError(key)
 
 
-def build_svg() -> str:
-    parts: list[str] = []
-    parts.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" '
-        f'viewBox="0 0 {WIDTH} {HEIGHT}" font-family="DejaVu Sans, Arial, sans-serif">'
-    )
-    parts.append(f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{COLORS["bg"]}"/>')
+def build_svg() -> tuple[str, int]:
+    # calculate height
+    y = 80
+    rows = []
+    for src, dst, lines, kind, nlines in MESSAGES:
+        h = 46 if kind == "self" else (37 if nlines == 1 else 44)
+        rows.append((src, dst, lines, kind, y))
+        y += h
+    height = y + 8
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
+        f'viewBox="0 0 {WIDTH} {height}" font-family="{FONT}">',
+        f'<rect width="{WIDTH}" height="{height}" fill="#ffffff"/>',
+    ]
+    # lifelines
     for key, label, x in PARTICIPANTS:
-        parts.append(
-            f'<rect x="{x - BOX_W / 2}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" rx="8" '
-            f'fill="{COLORS["box_fill"]}" stroke="{COLORS["box_stroke"]}"/>'
-        )
-        lines = label.split(" ")
-        if len(label) > 24 and " " in label:
-            split = label.rfind(" ", 0, len(label) // 2 + 4)
-            lines = [label[:split], label[split + 1 :]]
-        else:
-            lines = [label]
-        start_y = TOP + (BOX_H + 5) / 2 - (len(lines) - 1) * 8
-        for index, line in enumerate(lines):
-            parts.append(
-                f'<text x="{x}" y="{start_y + index * 16}" text-anchor="middle" '
-                f'font-size="13" font-weight="600" fill="#ffffff">{escape(line)}</text>'
-            )
-        parts.append(
-            f'<line x1="{x}" y1="{TOP + BOX_H}" x2="{x}" y2="{HEIGHT - 34}" '
-            f'stroke="{COLORS["line"]}" stroke-width="1.4" stroke-dasharray="7 6"/>'
-        )
-        parts.append(
-            f'<rect x="{x - 7}" y="{LIFE_TOP - 8}" width="14" height="{HEIGHT - LIFE_TOP - 34}" '
-            f'rx="3" fill="#e2e8f0" opacity="0.72"/>'
-        )
-
-    parts.append(
-        f'<text x="24" y="26" font-size="13" font-weight="700" fill="{COLORS["ink"]}">'
-        "UML-діаграма взаємодії: генерація та погодження плану задач</text>"
-    )
-    y = 190
-    for src, dst, text, kind in MESSAGES:
-        x1 = participant_x(src)
-        x2 = participant_x(dst)
+        parts.append(f'<line x1="{x}" y1="{TOP+BOX_H}" x2="{x}" y2="{height-12}" stroke="{COLORS["line"]}" stroke-width="1.4" stroke-dasharray="6 5"/>')
+        parts.append(f'<rect x="{x-6}" y="{LIFE_TOP+2}" width="12" height="{height-LIFE_TOP-18}" rx="3" fill="#e2e8f0" opacity="0.55"/>')
+    # participant boxes
+    for key, label, x in PARTICIPANTS:
+        parts.append(f'<rect x="{x-BOX_W/2}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" rx="7" fill="{COLORS["box_fill"]}"/>')
+        lines = [s for s in label if s]
+        lh = 15
+        start_y = TOP + BOX_H/2 - (len(lines)-1)*lh/2 + 4
+        for i, line in enumerate(lines):
+            parts.append(f'<text x="{x}" y="{start_y+i*lh}" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">{esc(line)}</text>')
+    # messages
+    for src, dst, lines, kind, y in rows:
+        x1, x2 = participant_x(src), participant_x(dst)
         if kind == "self":
-            parts.append(
-                f'<path d="M {x1} {y - 8} h 42 v 36 h -42" fill="none" stroke="{COLORS["sync"]}" stroke-width="1.7"/>'
-            )
-            parts.append(
-                f'<polygon points="{x1},{y + 28} {x1 + 10},{y + 23} {x1 + 10},{y + 33}" fill="{COLORS["sync"]}"/>'
-            )
-            for i, line in enumerate(text.split("\n")):
-                parts.append(
-                    f'<text x="{x1 + 52}" y="{y + (i * 16)}" font-size="12" fill="{COLORS["ink"]}">{escape(line)}</text>'
-                )
-            y += 86
+            color = COLORS["sync"] if src != "planner" else "#6d28d9"
+            parts.append(f'<path d="M {x1} {y-10} h 28 v 26 h -28" fill="none" stroke="{color}" stroke-width="1.7"/>')
+            parts.append(f'<polygon points="{x1+1},{y+8} {x1+11},{y+3} {x1+11},{y+13}" fill="{color}"/>')
+            for i, line in enumerate(lines):
+                parts.append(f'<text x="{x1+38}" y="{y+1+i*14}" font-size="11.2" fill="{COLORS["ink"]}">{esc(line)}</text>')
             continue
         color = COLORS["return"] if kind == "return" else COLORS["sync"]
-        dash = ' stroke-dasharray="8 5"' if kind == "return" else ""
-        parts.append(
-            f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{color}" stroke-width="1.8"{dash}/>'
-        )
+        dash = ' stroke-dasharray="7 5"' if kind == "return" else ""
+        parts.append(f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{color}" stroke-width="1.8"{dash}/>')
         direction = 1 if x2 > x1 else -1
-        arrow = (
-            f'{x2},{y} {x2 - direction * 11},{y - 6} {x2 - direction * 11},{y + 6}'
-        )
-        parts.append(f'<polygon points="{arrow}" fill="{color}"/>')
+        parts.append(f'<polygon points="{x2},{y} {x2-direction*11},{y-5} {x2-direction*11},{y+5}" fill="{color}"/>')
         mid = (x1 + x2) / 2
-        for index, line in enumerate(text.split("\n")):
-            parts.append(
-                f'<text x="{mid}" y="{y - 11 - (len(text.split(chr(10))) - 1 - index) * 15}" '
-                f'text-anchor="middle" font-size="12" fill="{COLORS["ink"]}">{escape(line)}</text>'
-            )
-        y += 58
+        n = len(lines)
+        for i, line in enumerate(lines):
+            baseline = y - 7 - (n - 1 - i) * 14
+            parts.append(f'<text x="{mid}" y="{baseline}" text-anchor="middle" font-size="11.2" fill="{COLORS["ink"]}">{esc(line)}</text>')
     parts.append("</svg>")
-    return "\n".join(parts)
+    return "\n".join(parts), height
 
 
 def main() -> None:
     target = Path(__file__).resolve().parents[1]
-    svg = build_svg()
+    svg, _ = build_svg()
     (target / "sequence.svg").write_text(svg, encoding="utf-8")
     print(f"Written {target / 'sequence.svg'}")
 
