@@ -14,14 +14,14 @@
 |                                   |                                   |
 | студент гр. ПЗПІ-24-5             | ст. викладач кафедри ПІ           |
 |                                   |                                   |
-| Дмитрієв Вадим                    | Сокорчук Ігор Петрович            |
+| Дмитрієв Вадим                    | Дашенков Д. С.                    |
 +===================================+===================================+
 
 Харків – 2026
 
-ЗВІТ ДО ЛАБОРАТОРНОЇ РОБОТИ №4
+Звіт до лабораторної роботи №4
 
-ВСТУП
+Вступ
 
 Мета роботи – розробити програмне забезпечення IoT-клієнта Calure для пристрою ESP32, який реалізує бізнес-логіку таймера навчання, відображення найближчого дедлайну, налаштування через BLE й сервер, офлайн-журнал подій та синхронізацію з серверною частиною, а також перевірити його роботу.
 
@@ -35,13 +35,13 @@
 6.  Перевірити роботу IoT-клієнта.
 7.  Оновити програмний код у репозиторії GitHub та створити звіт.
 
-IoT-клієнт є частиною програмної системи Calure й взаємодіє з REST API лабораторної роботи №3 [1] через HTTPS. Пристрій ESP32 виконує роль настільного таймера: показує рекомендовану задачу та найближчий дедлайн, відраховує активний час роботи, зберігає події таймера офлайн і надсилає їх на сервер, де подія timer_stopped перетворюється на тайм-сесію з джерелом esp32.
+IoT-клієнт є частиною програмної системи Calure й взаємодіє з REST API лабораторної роботи №3 через HTTPS. Пристрій ESP32 виконує роль настільного таймера: показує рекомендовану задачу та найближчий дедлайн, відраховує активний час роботи, зберігає події таймера офлайн і надсилає їх на сервер, де подія timer_stopped перетворюється на тайм-сесію з джерелом esp32.
 
-1 БУДОВА ПРОГРАМНОГО ЗАБЕЗПЕЧЕННЯ IOT-КЛІЄНТА
+1. Будова програмного забезпечення IoT-клієнта
 
-1.1 Призначення та апаратна платформа
+1.1. Призначення та апаратна платформа
 
-Обрано платформу ESP32 DevKit (ESP32-WROOM-32) через наявність Wi-Fi 2,4 ГГц, Bluetooth Low Energy, достатньої кількості GPIO, апаратних таймерів і підтримки Arduino framework та PlatformIO [2] [3]. Апаратна конфігурація прототипу наведена в таблиці 1.1.
+Обрано платформу ESP32 DevKit (ESP32-WROOM-32) через наявність Wi-Fi 2,4 ГГц, Bluetooth Low Energy, достатньої кількості GPIO, апаратних таймерів і підтримки Arduino framework та PlatformIO. Апаратна конфігурація прототипу наведена в таблиці 1.1.
 
   --------------------------------------------------------------------------------------------------------------------------------
   Компонент               Підключення / параметри                        Призначення
@@ -61,9 +61,9 @@ IoT-клієнт є частиною програмної системи Calure 
 
   : Таблиця 1.1 – Апаратні компоненти IoT-клієнта
 
-У програмному забезпеченні використано Arduino framework для ESP32 [4], бібліотеку Adafruit SSD1306, штатні WiFiClientSecure, HTTPClient, BLEDevice, Preferences, LittleFS та FreeRTOS-чергу команд [5]. Власний JSON-парсер і серіалізатор json.cpp реалізує RFC 8259 [6] і не залежить від сторонніх бібліотек, тому те саме ядро компілюється й для Linux.
+У програмному забезпеченні використано Arduino framework для ESP32, бібліотеку Adafruit SSD1306, штатні WiFiClientSecure, HTTPClient, BLEDevice, Preferences, LittleFS та FreeRTOS-чергу команд. Власний JSON-парсер і серіалізатор json.cpp реалізує RFC 8259 і не залежить від сторонніх бібліотек, тому те саме ядро компілюється й для Linux.
 
-1.2 Програмна архітектура
+1.2. Програмна архітектура
 
 Програмне забезпечення розділено на переносне ядро та апаратний шар (таблиця 1.2). Переносне ядро calure_core.{hpp,cpp} і json.{hpp,cpp} не містить викликів Arduino та відповідає за налаштування, розбір дат, оцінювання пріоритету задач, скінченний автомат таймера, офлайн-журнал і формування JSON-запитів. Апаратний шар ESP32 містить збереження в NVS і LittleFS, HTTPS-транспорт, BLE-сервіс, дисплей і головний цикл із опитуванням енкодера та кнопки. Для перевірки без фізичної плати створено host-симулятор calure_iot_sim, який використовує те саме ядро й передає HTTP-запити через curl.
 
@@ -93,9 +93,9 @@ IoT-клієнт є частиною програмної системи Calure 
 
   : Таблиця 1.2 – Модулі програмного забезпечення IoT-клієнта
 
-2 БІЗНЕС-ЛОГІКА IOT-КЛІЄНТА
+2. Бізнес-логіка IoT-клієнта
 
-2.1 Оцінювання пріоритету задач і вибір рекомендації
+2.1. Оцінювання пріоритету задач і вибір рекомендації
 
 Пристрій отримує від сервера список задач із полями status, priority, due_at, estimate_minutes. Для локального впорядкування використовується оцінка від 0 до 100:
 
@@ -105,49 +105,49 @@ S = 30·(w/4) + 60·u + 10·[status = in_progress],
 
      
      1 double task_score(const TaskItem& task, long long now) {
-     2     if (is_task_done(task)) return 0.0;
-     3     double weight = static_cast<double>(priority_weight(task.priority));
-     4     double urgency = urgency_score(task, now);
-     5     double status_bonus = task.status == "in_progress" ? 10.0 : 0.0;
-     6     double score = 30.0 * (weight / 4.0) + 60.0 * urgency + status_bonus;
-     7     if (score > 100.0) score = 100.0;
-     8     return std::round(score * 10.0) / 10.0;
+     2 if (is_task_done(task)) return 0.0;
+     3 double weight = static_cast<double>(priority_weight(task.priority));
+     4 double urgency = urgency_score(task, now);
+     5 double status_bonus = task.status == "in_progress" ? 10.0 : 0.0;
+     6 double score = 30.0 * (weight / 4.0) + 60.0 * urgency + status_bonus;
+     7 if (score > 100.0) score = 100.0;
+     8 return std::round(score * 10.0) / 10.0;
      9 }
     10 
     11 std::vector<TaskItem> sort_tasks_by_urgency(std::vector<TaskItem> tasks, long long now) {
-    12     std::sort(tasks.begin(), tasks.end(),
-    13               [now](const TaskItem& a, const TaskItem& b) {
-    14                   double score_a = task_score(a, now);
-    15                   double score_b = task_score(b, now);
-    16                   if (std::fabs(score_a - score_b) > 0.05) return score_a > score_b;
-    17                   if (a.has_due != b.has_due) return a.has_due;
-    18                   if (a.has_due && a.due_epoch != b.due_epoch) return a.due_epoch < b.due_epoch;
-    19                   return a.title < b.title;
-    20               });
-    21     return tasks;
+    12 std::sort(tasks.begin(), tasks.end(),
+    13 [now](const TaskItem& a, const TaskItem& b) {
+    14 double score_a = task_score(a, now);
+    15 double score_b = task_score(b, now);
+    16 if (std::fabs(score_a - score_b) > 0.05) return score_a > score_b;
+    17 if (a.has_due != b.has_due) return a.has_due;
+    18 if (a.has_due && a.due_epoch != b.due_epoch) return a.due_epoch < b.due_epoch;
+    19 return a.title < b.title;
+    20 });
+    21 return tasks;
     22 }
     23 
     24 const TaskItem* nearest_deadline_task(const std::vector<TaskItem>& tasks, long long now) {
-    25     (void)now;
-    26     const TaskItem* best = nullptr;
-    27     for (const TaskItem& task : tasks) {
-    28         if (is_task_done(task) || !task.has_due) continue;
-    29         if (!best || task.due_epoch < best->due_epoch) {
-    30             best = &task;
-    31         }
-    32     }
-    33     return best;
+    25 (void)now;
+    26 const TaskItem* best = nullptr;
+    27 for (const TaskItem& task : tasks) {
+    28 if (is_task_done(task) || !task.has_due) continue;
+    29 if (!best || task.due_epoch < best->due_epoch) {
+    30 best = &task;
+    31 }
+    32 }
+    33 return best;
     34 }
     35 
     36 const TaskItem* recommended_task(const std::vector<TaskItem>& tasks, long long now) {
-    37     const TaskItem* best = nullptr;
-    38     double best_score = -1.0;
-    39     for (const TaskItem& task : tasks) {
+    37 const TaskItem* best = nullptr;
+    38 double best_score = -1.0;
+    39 for (const TaskItem& task : tasks) {
      
 
 Розбір дат виконується власними алгоритмами переведення цивільної дати в днини від 1970 року та назад, тому код не залежить від системної часової зони й коректно працює як на ESP32, так і на Linux. Час зберігається в UTC, а на дисплей виводиться з урахуванням utc_offset_minutes із налаштувань.
 
-2.2 Скінченний автомат таймера
+2.2. Скінченний автомат таймера
 
 Таймер реалізовано як скінченний автомат зі станами Idle, Running, Paused (рисунок 1.2). Перехід start дозволений лише зі стану Idle і потребує вибраної задачі; pause – лише з Running; resume – лише з Paused; stop – із Running або Paused. Під час паузи активний час не накопичується: при pause різниця now - segment_started_at додається до accumulated_seconds, а при resume починається новий сегмент. Метод elapsed(now) повертає активний час без урахування пауз.
 
@@ -155,77 +155,77 @@ S = 30·(w/4) + 60·u + 10·[status = in_progress],
 
      
      1 bool Timer::start(long long now, std::string& error) {
-     2     if (state_ != TimerState::Idle) {
-     3         error = "Timer is already running or paused";
-     4         return false;
-     5     }
-     6     if (task_id_.empty()) {
-     7         error = "Select a task before starting the timer";
-     8         return false;
-     9     }
-    10     state_ = TimerState::Running;
-    11     session_started_at_ = now;
-    12     segment_started_at_ = now;
-    13     accumulated_seconds_ = 0;
-    14     error.clear();
-    15     return true;
+     2 if (state_ != TimerState::Idle) {
+     3 error = "Timer is already running or paused";
+     4 return false;
+     5 }
+     6 if (task_id_.empty()) {
+     7 error = "Select a task before starting the timer";
+     8 return false;
+     9 }
+    10 state_ = TimerState::Running;
+    11 session_started_at_ = now;
+    12 segment_started_at_ = now;
+    13 accumulated_seconds_ = 0;
+    14 error.clear();
+    15 return true;
     16 }
     17 
     18 bool Timer::pause(long long now, std::string& error) {
-    19     if (state_ != TimerState::Running) {
-    20         error = "Timer is not running";
-    21         return false;
-    22     }
-    23     if (now < segment_started_at_) {
-    24         error = "Clock moved backwards";
-    25         return false;
-    26     }
-    27     accumulated_seconds_ += now - segment_started_at_;
-    28     state_ = TimerState::Paused;
-    29     segment_started_at_ = 0;
-    30     error.clear();
-    31     return true;
+    19 if (state_ != TimerState::Running) {
+    20 error = "Timer is not running";
+    21 return false;
+    22 }
+    23 if (now < segment_started_at_) {
+    24 error = "Clock moved backwards";
+    25 return false;
+    26 }
+    27 accumulated_seconds_ += now - segment_started_at_;
+    28 state_ = TimerState::Paused;
+    29 segment_started_at_ = 0;
+    30 error.clear();
+    31 return true;
     32 }
     33 
     34 bool Timer::resume(long long now, std::string& error) {
-    35     if (state_ != TimerState::Paused) {
-    36         error = "Timer is not paused";
-    37         return false;
-    38     }
-    39     state_ = TimerState::Running;
-    40     segment_started_at_ = now;
-    41     error.clear();
-    42     return true;
+    35 if (state_ != TimerState::Paused) {
+    36 error = "Timer is not paused";
+    37 return false;
+    38 }
+    39 state_ = TimerState::Running;
+    40 segment_started_at_ = now;
+    41 error.clear();
+    42 return true;
     43 }
     44 
     45 TimerStopResult Timer::stop(long long now) {
-    46     TimerStopResult result;
-    47     if (state_ == TimerState::Idle) {
-    48         result.error = "Timer is not running";
-    49         return result;
-    50     }
-    51     if (state_ == TimerState::Running) {
-    52         if (now < segment_started_at_) {
-    53             result.error = "Clock moved backwards";
-    54             return result;
-    55         }
-    56         accumulated_seconds_ += now - segment_started_at_;
-    57     }
-    58     result.ok = true;
-    59     result.ended_at = now;
-    60     result.duration_seconds = static_cast<int>(accumulated_seconds_);
-    61     // The server validates duration against ended_at - started_at.  Pauses are
-    62     // excluded from active time, so the reported start is the active window.
-    63     result.started_at = now - accumulated_seconds_;
-    64     state_ = TimerState::Idle;
-    65     session_started_at_ = 0;
-    66     segment_started_at_ = 0;
-    67     accumulated_seconds_ = 0;
-    68     return result;
+    46 TimerStopResult result;
+    47 if (state_ == TimerState::Idle) {
+    48 result.error = "Timer is not running";
+    49 return result;
+    50 }
+    51 if (state_ == TimerState::Running) {
+    52 if (now < segment_started_at_) {
+    53 result.error = "Clock moved backwards";
+    54 return result;
+    55 }
+    56 accumulated_seconds_ += now - segment_started_at_;
+    57 }
+    58 result.ok = true;
+    59 result.ended_at = now;
+    60 result.duration_seconds = static_cast<int>(accumulated_seconds_);
+    61 // The server validates duration against ended_at - started_at. Pauses are
+    62 // excluded from active time, so the reported start is the active window.
+    63 result.started_at = now - accumulated_seconds_;
+    64 state_ = TimerState::Idle;
+    65 session_started_at_ = 0;
+    66 segment_started_at_ = 0;
+    67 accumulated_seconds_ = 0;
+    68 return result;
     69 }
      
 
-2.3 Офлайн-журнал та ідемпотентна синхронізація
+2.3. Офлайн-журнал та ідемпотентна синхронізація
 
 Кожна зміна стану таймера або вибір задачі створює подію з унікальним client_event_id вигляду <префікс>-<epoch>-<лічильник>, типом (task_selected, timer_started, timer_paused, timer_resumed, timer_stopped), часом і задачею. Подія одразу додається до журналу й зберігається у файл, тому при відсутності мережі вона не втрачається. Журнал не приймає повторний client_event_id, зберігає лічильник спроб attempts, стан synced, rejected і текст останньої помилки.
 
@@ -233,55 +233,55 @@ S = 30·(w/4) + 60·u + 10·[status = in_progress],
 
      
      1 bool Journal::enqueue(const JournalEvent& event, std::string* error) {
-     2     if (event.client_event_id.empty()) {
-     3         if (error) *error = "client_event_id must not be empty";
-     4         return false;
-     5     }
-     6     if (find(event.client_event_id) != nullptr) {
-     7         if (error) *error = "Duplicate client_event_id";
-     8         return false;
-     9     }
-    10     events_.push_back(event);
-    11     if (error) error->clear();
-    12     return true;
+     2 if (event.client_event_id.empty()) {
+     3 if (error) *error = "client_event_id must not be empty";
+     4 return false;
+     5 }
+     6 if (find(event.client_event_id) != nullptr) {
+     7 if (error) *error = "Duplicate client_event_id";
+     8 return false;
+     9 }
+    10 events_.push_back(event);
+    11 if (error) error->clear();
+    12 return true;
     13 }
      
      
      1 void Journal::apply_sync_results(const Json& response, std::string* summary) {
-     2     int accepted = 0, duplicate = 0, rejected = 0;
-     3     const Json* results = response.get("results");
-     4     if (results && results->is_array()) {
-     5         for (const Json& item : results->items()) {
-     6             std::string client_id = item.get_string("client_event_id");
-     7             std::string status = item.get_string("status");
-     8             if (status == "accepted") {
-     9                 mark_synced(client_id);
-    10                 ++accepted;
-    11             } else if (status == "duplicate") {
-    12                 mark_synced(client_id);
-    13                 ++duplicate;
-    14             } else if (status == "rejected") {
-    15                 mark_rejected(client_id, item.get_string("detail", "rejected by server"));
-    16                 ++rejected;
-    17             }
-    18         }
-    19     }
-    20     if (summary) {
-    21         char buffer[96];
-    22         std::snprintf(buffer, sizeof(buffer), "accepted=%d duplicate=%d rejected=%d",
-    23                       accepted, duplicate, rejected);
-    24         *summary = buffer;
-    25     }
+     2 int accepted = 0, duplicate = 0, rejected = 0;
+     3 const Json* results = response.get("results");
+     4 if (results && results->is_array()) {
+     5 for (const Json& item : results->items()) {
+     6 std::string client_id = item.get_string("client_event_id");
+     7 std::string status = item.get_string("status");
+     8 if (status == "accepted") {
+     9 mark_synced(client_id);
+    10 ++accepted;
+    11 } else if (status == "duplicate") {
+    12 mark_synced(client_id);
+    13 ++duplicate;
+    14 } else if (status == "rejected") {
+    15 mark_rejected(client_id, item.get_string("detail", "rejected by server"));
+    16 ++rejected;
+    17 }
+    18 }
+    19 }
+    20 if (summary) {
+    21 char buffer[96];
+    22 std::snprintf(buffer, sizeof(buffer), "accepted=%d duplicate=%d rejected=%d",
+    23 accepted, duplicate, rejected);
+    24 *summary = buffer;
+    25 }
     26 }
      
 
-2.4 Протокол взаємодії з сервером
+2.4. Протокол взаємодії з сервером
 
 Пристрій використовує підмножину IoT-протоколу серверної частини: POST /api/v1/iot/pair (одноразовий код → токен), GET /api/v1/iot/tasks (задачі й налаштування), POST /api/v1/iot/heartbeat (ознака зв’язку та отримання актуальних налаштувань), POST /api/v1/iot/events (пакет подій). Запити містять заголовок Authorization: Bearer <device_token>; токен зберігається в NVS і не потрапляє в журнал. На сервері зберігається лише SHA-256-хеш токена. Для локального стенда з самопідписаним сертифікатом передбачено режим setInsecure(), а для промислового розгортання – перевірка кореневого сертифіката через setCACert().
 
-3 ФУНКЦІЇ НАЛАШТУВАННЯ ТА ІНТЕРФЕЙС
+3. Функції налаштування та інтерфейс
 
-3.1 Налаштування й збереження параметрів
+3.1. Налаштування й збереження параметрів
 
 Налаштування описані структурою DeviceSettings: locale (uk або en), timezone, utc_offset_minutes (−720…840), brightness (1…100), work_minutes (5…120), break_minutes (1…60), sync_interval_seconds (10…3600), display_timeout_seconds (10…600), buzzer. Функція validate_settings перевіряє всі діапазони перед збереженням; на ESP32 параметри записуються в NVS через Preferences як JSON-рядок, на host-симуляторі – у файл settings.json. Налаштування можна змінити двома шляхами:
 
@@ -290,35 +290,35 @@ S = 30·(w/4) + 60·u + 10·[status = in_progress],
 
      
      1 bool validate_settings(const DeviceSettings& s, std::string& error) {
-     2     auto fail = [&error](const std::string& text) {
-     3         error = text;
-     4         return false;
-     5     };
-     6     if (s.locale != "uk" && s.locale != "en") {
-     7         return fail("locale must be 'uk' or 'en'");
-     8     }
-     9     if (s.timezone.empty() || s.timezone.size() > 64) {
-    10         return fail("timezone must contain 1..64 characters");
-    11     }
-    12     if (s.utc_offset_minutes < -720 || s.utc_offset_minutes > 840) {
-    13         return fail("utc_offset_minutes must be between -720 and 840");
-    14     }
-    15     if (s.brightness < 1 || s.brightness > 100) {
-    16         return fail("brightness must be between 1 and 100");
-    17     }
-    18     if (s.work_minutes < 5 || s.work_minutes > 120) {
-    19         return fail("work_minutes must be between 5 and 120");
-    20     }
-    21     if (s.break_minutes < 1 || s.break_minutes > 60) {
-    22         return fail("break_minutes must be between 1 and 60");
-    23     }
-    24     if (s.sync_interval_seconds < 10 || s.sync_interval_seconds > 3600) {
-    25         return fail("sync_interval_seconds must be between 10 and 3600");
-    26     }
-    27     if (s.display_timeout_seconds < 10 || s.display_timeout_seconds > 600) {
-    28         return fail("display_timeout_seconds must be between 10 and 600");
-    29     }
-    30     error.clear();
+     2 auto fail = [&error](const std::string& text) {
+     3 error = text;
+     4 return false;
+     5 };
+     6 if (s.locale != "uk" && s.locale != "en") {
+     7 return fail("locale must be 'uk' or 'en'");
+     8 }
+     9 if (s.timezone.empty() || s.timezone.size() > 64) {
+    10 return fail("timezone must contain 1..64 characters");
+    11 }
+    12 if (s.utc_offset_minutes < -720 || s.utc_offset_minutes > 840) {
+    13 return fail("utc_offset_minutes must be between -720 and 840");
+    14 }
+    15 if (s.brightness < 1 || s.brightness > 100) {
+    16 return fail("brightness must be between 1 and 100");
+    17 }
+    18 if (s.work_minutes < 5 || s.work_minutes > 120) {
+    19 return fail("work_minutes must be between 5 and 120");
+    20 }
+    21 if (s.break_minutes < 1 || s.break_minutes > 60) {
+    22 return fail("break_minutes must be between 1 and 60");
+    23 }
+    24 if (s.sync_interval_seconds < 10 || s.sync_interval_seconds > 3600) {
+    25 return fail("sync_interval_seconds must be between 10 and 3600");
+    26 }
+    27 if (s.display_timeout_seconds < 10 || s.display_timeout_seconds > 600) {
+    28 return fail("display_timeout_seconds must be between 10 and 600");
+    29 }
+    30 error.clear();
      
 
 BLE-сервіс ESP32 містить характеристику команд (запис) і характеристику статусу (читання/сповіщення). Команди передаються в головний цикл через FreeRTOS-чергу, щоб уникнути виконання мережевих операцій у контексті BLE-задачі. Таблиця 1.3 описує команди налаштування.
@@ -345,7 +345,7 @@ BLE-сервіс ESP32 містить характеристику команд 
 
   : Таблиця 1.3 – Команди BLE та симулятора для налаштування
 
-3.2 Інтерфейс користувача
+3.2. Інтерфейс користувача
 
 На дисплеї SSD1306 відображаються рядок стану (CALure, індикатори Wi-Fi, BLE, підключення), великий відлік часу MM:SS або H:MM:SS, стан RUN/PAUSE/IDLE, назва вибраної задачі, найближчий дедлайн у локальному часі з позначкою OVERDUE та кількість подій у черзі. Яскравість нижче 35 % вмикає програмне затемнення дисплея. Енкодер змінює вибрану задачу серед активних задач, відсортованих за оцінкою, і створює подію task_selected. Коротке натискання кнопки перемикає старт/паузу/продовження, довге натискання (понад 1,2 с) запускає повну синхронізацію. Якщо задача не вибрана, коротке натискання автоматично вибирає рекомендовану задачу. Після завершення сесії вмикається звуковий сигнал, якщо buzzer = true.
 
@@ -355,15 +355,15 @@ UML-діаграму прецедентів IoT-клієнта наведено 
 
 Рисунок 1.2 – UML-діаграма діяльності IoT-клієнта
 
-4 ПРОГРАМНА РЕАЛІЗАЦІЯ ТА ПЕРЕВІРКА
+4. Програмна реалізація та перевірка
 
-4.1 Структура проєкту та збірка
+4.1. Структура проєкту та збірка
 
 Прошивка розташована в firmware/calure_timer/ і збирається PlatformIO конфігурацією firmware/platformio.ini для плати esp32dev (framework = arduino, src_dir = calure_timer, бібліотеки Adafruit SSD1306 і Adafruit GFX). Переносне ядро й host-симулятор збираються make simulator компілятором g++ зі стандартом C++17; модульні тести запускаються make test. Наскрізний тест із сервером запускається python3 scripts/e2e_iot.py за умови запущеного сервера лабораторної роботи №3.
 
 Головний цикл calure_timer.ino обробляє чергу BLE-команд, опитує кнопку й енкодер, кожні 500 мс оновлює дисплей і кожні sync_interval_seconds виконує heartbeat, відправку журналу та отримання задач. Збереження налаштувань і журналу виконується у Preferences та LittleFS (config_store.cpp, journal_store.cpp), HTTPS-запити – у http_transport.cpp через WiFiClientSecure і HTTPClient. У звіті наведено ключові фрагменти переносного ядра; повний код прошивки й симулятора доступний у репозиторії GitHub (додаток Б).
 
-4.2 Модульне тестування ядра
+4.2. Модульне тестування ядра
 
 Модульні тести tests/test_core.cpp компілюються разом із calure_core.cpp і json.cpp та перевіряють: розбір і серіалізацію JSON (включно з \uXXXX), валідацію налаштувань, розбір ISO-8601 із часовими зонами та форматування дати й тривалості, оцінювання пріоритету, сортування задач, вибір найближчого дедлайну й рекомендованої задачі, переходи таймера з паузою та відновленням стану, ідемпотентність журналу, серіалізацію подій і застосування відповідей сервера (accepted, duplicate, rejected), розбір відповіді сервера з задачами й налаштуваннями. Виконано 131 перевірку; результат збережено у docs/test-report.txt.
 
@@ -379,7 +379,7 @@ UML-діаграму прецедентів IoT-клієнта наведено 
     131/131 checks passed. ALL TESTS PASSED
      
 
-4.3 Наскрізне тестування із сервером
+4.3. Наскрізне тестування із сервером
 
 Скрипт scripts/e2e_iot.py реєструє окремого користувача й команду, створює задачу та код підключення, запускає host-симулятор і перевіряє повний сценарій: підключення пристрою, отримання задач і налаштувань, локальну валідацію параметрів, зміну налаштувань на сервері й отримання їх пристроєм, вибір задачі, перехід у офлайн-режим, старт/паузу/продовження/стоп таймера, накопичення п’яти подій у журналі, невдалу спробу відправки офлайн, успішну відправку після відновлення мережі (accepted=5), створення тайм-сесії esp32, наявність п’яти подій на сервері та врахування сесії в аналітиці план/факт. Повний вивід збережено у docs/e2e-output.txt; фрагмент результату наведено нижче.
 
@@ -388,41 +388,27 @@ UML-діаграму прецедентів IoT-клієнта наведено 
     ...
     $ calure_iot_sim events
     Offline journal (5 events, 0 pending):
-      1. task_selected | ... | synced | attempts=2
-      ...
-      5. timer_stopped | ... | duration=00:03
+     1. task_selected | ... | synced | attempts=2
+     ...
+     5. timer_stopped | ... | duration=00:03
 
     E2E IoT RESULT: PASS
-      device=07c9ece2-7091-41ad-9e22-0c9bf5d16ca3
-      session=34815eb3-1a8f-43f2-8f0f-fea4645a6c82 source=esp32 duration=3s
-      events=5 accepted, plan_fact.sessions_total=1
+     device=07c9ece2-7091-41ad-9e22-0c9bf5d16ca3
+     session=34815eb3-1a8f-43f2-8f0f-fea4645a6c82 source=esp32 duration=3s
+     events=5 accepted, plan_fact.sessions_total=1
      
 
 Переносне ядро компільовано й перевірено на Linux; код прошивки підготовлено для ESP32 Arduino/PlatformIO і фізичного пристрою. У середовищі виконання звіту не було фізичної плати ESP32, тому апаратне прошивання й тест на платі не виконувалися; протокольна взаємодія перевірена тим самим ядром через host-симулятор. Для перевірки на платі передбачено pio run -t upload і команди BLE з таблиці 1.3.
 
-ВИСНОВКИ
+Висновки
 
 У лабораторній роботі №4 розроблено програмне забезпечення IoT-клієнта Calure для ESP32 та host-симулятор на спільному переносному ядрі C++17. Реалізовано оцінювання пріоритету задач і вибір рекомендованої задачі, визначення найближчого дедлайну з урахуванням локального часового зсуву, скінченний автомат таймера з паузою та активним часом, офлайн-журнал подій з ідемпотентною пакетною синхронізацією, валідовані налаштування пристрою з BLE-керуванням і централізованим оновленням із сервера, інтерфейс на дисплеї SSD1306 з енкодером і кнопкою. Підготовлено прошивку для ESP32 DevKit із HTTPS-транспортом, BLE-сервісом, NVS та LittleFS. Модульні тести (131/131 перевірок) і наскрізний тест із сервером підтвердили коректність бізнес-логіки та протоколу: події офлайн-сесії зберігаються, після відновлення мережі синхронізуються без дублювання й створюють тайм-сесію esp32 у серверній аналітиці.
 
-ПЕРЕЛІК ДЖЕРЕЛ ПОСИЛАННЯ
-
-1. Дмитрієв Вадим. Calure server (Lab 3): REST API, IoT protocol and web console. URL: https://github.com/NureDmytriievVadym/ark-pzpi-24-5-dmytriiev-vadym/tree/main/Lab3/pzpi-24-5-dmytriiev-vadym-lab3 (дата звернення: 17.12.2026).
-
-2. Espressif Systems. ESP32 Arduino Core Documentation. URL: https://docs.espressif.com/projects/arduino-esp32/en/latest/ (дата звернення: 17.12.2026).
-
-3. PlatformIO. PlatformIO Documentation. URL: https://docs.platformio.org/ (дата звернення: 17.12.2026).
-
-4. Arduino. Arduino Language Reference. URL: https://docs.arduino.cc/language-reference/ (дата звернення: 17.12.2026).
-
-5. Amazon Web Services. FreeRTOS Documentation. URL: https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/00-Introduction (дата звернення: 17.12.2026).
-
-6. Internet Engineering Task Force. RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format. URL: https://www.rfc-editor.org/rfc/rfc8259 (дата звернення: 17.12.2026).
-
-ДОДАТОК А Відеозапис
+Додаток А Відеозапис
 
 Відеозапис демонстрації бізнес-логіки та функцій налаштування IoT-клієнта буде додано після його створення та завантаження на YouTube. Після запису потрібно вставити реальне посилання та хронологічний опис із таймкодами.
 
-ДОДАТОК Б Посилання на програмний код
+Додаток Б Посилання на програмний код
 
 Програмний код розміщено в репозиторії GitHub у каталозі Lab4/pzpi-24-5-dmytriiev-vadym-lab4: https://github.com/NureDmytriievVadym/ark-pzpi-24-5-dmytriiev-vadym/tree/main/Lab4/pzpi-24-5-dmytriiev-vadym-lab4.
 
