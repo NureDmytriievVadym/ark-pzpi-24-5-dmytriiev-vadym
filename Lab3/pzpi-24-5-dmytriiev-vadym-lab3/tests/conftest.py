@@ -11,7 +11,7 @@ import pytest
 
 os.environ.setdefault(
     "CALURE_DATABASE_URL",
-    "postgresql+psycopg://postgres@/calure_test?host=/tmp&port=55432",
+    "postgresql+psycopg://calure_test:calure_test@localhost/calure_test",
 )
 os.environ.setdefault("CALURE_SECRET_KEY", "test-secret-key-at-least-32-bytes-long")
 os.environ.setdefault("CALURE_BACKUP_DIR", "/tmp/calure_lab3_backups")

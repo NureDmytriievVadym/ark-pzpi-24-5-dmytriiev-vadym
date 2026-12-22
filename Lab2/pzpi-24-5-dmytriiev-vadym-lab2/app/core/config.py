@@ -14,7 +14,7 @@ class Settings:
     api_prefix: str = "/api/v1"
     database_url: str = os.getenv(
         "CALURE_DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/calure",
+        "postgresql+psycopg://calure_demo:calure_demo@localhost:5432/calure_demo",
     )
     jwt_secret: str = os.getenv("CALURE_SECRET_KEY", "calure-development-secret-change-me-32bytes")
     jwt_algorithm: str = "HS256"
