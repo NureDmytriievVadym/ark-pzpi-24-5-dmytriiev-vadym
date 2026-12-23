@@ -1,0 +1,42 @@
+Docker Compose run verification (Lab 5, Calure)
+Date: 2026-12-23
+Docker 29.9.2, Docker Compose 5.8.1
+Images: postgres:18-alpine (PostgreSQL 18.7), calure-api built from Lab3 Dockerfile
+Note: PostgreSQL 18+ images store PGDATA under /var/lib/postgresql/<major>/docker,
+      so the named volume calure_pgdata is mounted at /var/lib/postgresql.
+
+$ docker compose up -d --build
+...
+ Container calure-db-1 Recreate
+ Container calure-db-1 Recreated
+ Container calure-db-1 Starting
+ Container calure-db-1 Started
+ Container calure-db-1 Waiting
+ Container calure-db-1 Healthy
+ Container calure-api-1 Starting
+ Container calure-api-1 Started
+
+$ docker compose ps
+NAME           IMAGE                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+calure-api-1   sha256:f745f57e42a98e9385ead4d32266d60e602d3519edd78c4c85584cb118f2f296   "scripts/entrypoint.…"   api       2 minutes ago    Up 42 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+calure-db-1    postgres:18-alpine                                                        "docker-entrypoint.s…"   db        54 seconds ago   Up 53 seconds (healthy)   5432/tcp
+
+$ ./scripts/smoke_test.sh
+Checking http://127.0.0.1:8000
+  /health          {"status":"ok","service":"Calure API"}
+  /                web console OK
+  /docs            Swagger UI OK
+  /openapi.json    OpenAPI OK
+Smoke test: PASS
+
+Container startup log (api):
+  INFO  [alembic.runtime.migration] Running upgrade  -> 655654b35dcd, initial schema
+  INFO  [alembic.runtime.migration] Running upgrade 655654b35dcd -> 4607ef8e4538, lab3 business logic admin and devices
+  Demo data created.
+  Owner / superuser: vadym@calure.local / password123
+  Member: member@calure.local / password123
+  INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+Container startup log (db):
+  2026-12-23 16:56:07.050 UTC [1] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+  2026-12-23 16:56:07.086 UTC [1] LOG:  database system is ready to accept connections

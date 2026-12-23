@@ -25,7 +25,7 @@
   сервера та host-симулятора ESP32 з `Lab4`.
 - `docs/` – звіт, діаграма розгортання, скріншоти вебконсолі, результати
   перевірок (`smoke-output.txt`, `e2e-output.txt`, `backup-output.txt`,
-  `compose-config-check.txt`).
+  `compose-config-check.txt`, `compose-up-output.txt`).
 
 ## Розгортання через Docker Compose
 
@@ -41,6 +41,11 @@ curl http://127.0.0.1:8000/health
 Демонстраційні дані створюються, якщо `CALURE_SEED_DEMO=true`:
 `vadym@calure.local / password123` (власник, суперадміністратор) і
 `member@calure.local / password123` (учасник).
+
+Для PostgreSQL 18 том `calure_pgdata` монтується в `/var/lib/postgresql`
+(бо каталог `PGDATA` у цих образах – `/var/lib/postgresql/18/docker`).
+Стан контейнерів і перевірка: `docker compose ps`, `./scripts/smoke_test.sh`.
+Результат перевіреного запуску збережено в `docs/compose-up-output.txt`.
 
 Профіль TLS із Nginx:
 

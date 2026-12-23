@@ -45,7 +45,7 @@ services:
     volumes:
       - type: volume
         source: calure_pgdata
-        target: /var/lib/postgresql/data
+        target: /var/lib/postgresql
         volume: {}
     healthcheck:
       test:
