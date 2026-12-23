@@ -16,6 +16,7 @@ constexpr uint8_t kDisplayRotation = 0;
 
 constexpr unsigned long kDebounceMs = 25;
 constexpr unsigned long kLongPressMs = 1200;
+constexpr unsigned long kDoubleClickMs = 350;
 constexpr unsigned long kDisplayRefreshMs = 500;
 
 #ifdef CALURE_WOKWI

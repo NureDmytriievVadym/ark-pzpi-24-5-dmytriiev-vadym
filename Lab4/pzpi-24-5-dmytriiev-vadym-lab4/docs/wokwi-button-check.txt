@@ -1,0 +1,49 @@
+Wokwi button gesture verification (Lab 4, Calure IoT timer)
+Date: 2026-12-23
+Simulator: wokwi.com web simulator, schematic diagram.json (ESP32 DevKit C V4,
+            OLED, encoder, pushbutton GPIO27, buzzer), Wokwi-GUEST.
+Firmware: firmware/.pio/build/wokwi/firmware.merged.bin with double-click STOP.
+Note: the test used a separate emulated MAC address (24:0a:c4:00:02:10) to avoid
+      conflicting with another paired Wokwi device; the temporary test device was
+      deleted after the check.
+
+Button gestures (GPIO27):
+  short press  - start / pause / resume
+  double press - STOP (within kDoubleClickMs = 350 ms), records timer_stopped
+  long press   - full sync (>= 1200 ms)
+
+=== Serial Monitor output (commands start with ">>>") ===
+
+>>> TIMER START (serial, to prepare a Running timer)
+queued timer_started id=esp32-10020a24-1798046852-2 pending=2
+timer started
+
+==> double press (70 ms hold, 90 ms gap, 70 ms hold)
+queued timer_stopped id=esp32-10020a24-1798046854-3 pending=3
+timer stopped: duration=00:02 (2 s), window 23.12.2026 19:27..23.12.2026 19:27
+
+>>> TIMER STATUS
+timer: idle | task=Лабораторна №2: ER-діаграма | elapsed=00:00 | pending=3
+
+>>> EVENTS
+journal: 3 events, 3 pending
+  1. task_selected | esp32-10020a24-1798046851-1 | task=9da6afb7 | pending
+  2. timer_started | esp32-10020a24-1798046852-2 | task=9da6afb7 | pending
+  3. timer_stopped | esp32-10020a24-1798046854-3 | task=9da6afb7 | pending | duration=00:02 (2s)
+
+==> single press (short click, Idle -> Running)
+queued timer_started id=esp32-10020a24-1798046858-4 pending=4
+timer started
+
+>>> TIMER STATUS
+timer: running | task=Лабораторна №2: ER-діаграма | elapsed=00:01 | pending=4
+
+==> double press (Running -> STOP)
+queued timer_stopped id=esp32-10020a24-1798046861-5 pending=5
+timer stopped: duration=00:03 (3 s), window 23.12.2026 19:27..23.12.2026 19:27
+
+>>> TIMER STATUS
+timer: idle | task=Лабораторна №2: ER-діаграма | elapsed=00:00 | pending=5
+
+Result: single click starts the timer, double click stops it and emits
+        timer_stopped; the first stop also showed duration=2 s and pending=3.

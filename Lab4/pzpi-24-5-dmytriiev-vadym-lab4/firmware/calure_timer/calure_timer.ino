@@ -59,6 +59,9 @@ unsigned long gLastDisplayMs = 0;
 unsigned long gLastSyncMs = 0;
 unsigned long gButtonDownAt = 0;
 bool gButtonWasDown = false;
+bool gShortClickPending = false;
+unsigned long gShortClickPendingAt = 0;
+bool gSecondClick = false;
 bool gNetworkOffline = false;
 int gLastEncoderA = HIGH;
 bool gNtpConfigured = false;
@@ -125,6 +128,7 @@ void printHelp() {
     Serial.println("  SET key=value;key2=value2  change settings (validated)");
     Serial.println("  SETTINGS [SHOW|RESET]      print or reset device settings");
     Serial.println("  PRUNE                      remove already synced journal events");
+    Serial.println("  Button: short=start/pause/resume, double=stop, long=sync");
 }
 
 bool bleConnected() {
@@ -835,19 +839,44 @@ void queueCommand(const std::string& command) {
 }
 
 void handleButton() {
+    const unsigned long now = millis();
     bool down = digitalRead(kButtonPin) == LOW;
+    if (gShortClickPending && !down && now - gShortClickPendingAt >= kDoubleClickMs) {
+        gShortClickPending = false;
+        toggleTimer();
+        gLastDisplayMs = 0;
+    }
     if (down && !gButtonWasDown) {
-        gButtonDownAt = millis();
+        gButtonDownAt = now;
         gButtonWasDown = true;
+        if (gShortClickPending &&
+            now - gShortClickPendingAt <= kDoubleClickMs) {
+            gSecondClick = true;
+        } else {
+            if (gShortClickPending) {
+                gShortClickPending = false;
+                toggleTimer();
+            }
+            gSecondClick = false;
+        }
     } else if (!down && gButtonWasDown) {
         gButtonWasDown = false;
-        unsigned long held = millis() - gButtonDownAt;
+        unsigned long held = now - gButtonDownAt;
         if (held >= kLongPressMs) {
+            gShortClickPending = false;
+            gSecondClick = false;
             gDisplay.showMessage("Syncing...", "");
             fullSync();
             gDisplay.showMessage("Sync done", networkOnline() ? "Online" : "Offline");
         } else if (held >= kDebounceMs) {
-            toggleTimer();
+            if (gSecondClick) {
+                gSecondClick = false;
+                gShortClickPending = false;
+                stopTimerCommand();
+            } else {
+                gShortClickPending = true;
+                gShortClickPendingAt = now;
+            }
         }
         gLastDisplayMs = 0;
     }
