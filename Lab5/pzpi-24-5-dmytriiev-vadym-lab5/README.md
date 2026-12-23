@@ -47,6 +47,27 @@ curl http://127.0.0.1:8000/health
 Стан контейнерів і перевірка: `docker compose ps`, `./scripts/smoke_test.sh`.
 Результат перевіреного запуску збережено в `docs/compose-up-output.txt`.
 
+### Зміна `POSTGRES_PASSWORD` на вже створеному томі
+
+Офіційний образ PostgreSQL застосовує `POSTGRES_PASSWORD` лише під час
+першої ініціалізації порожнього тому. Якщо змінити пароль у `.env` після
+першого запуску, API отримає `password authentication failed for user
+"postgres"`. Варіанти виправлення:
+
+```bash
+# 1) зберегти дані: оновити пароль ролі в контейнері й перезапустити API
+docker compose exec db psql -U postgres -d calure \
+  -c "ALTER USER postgres WITH PASSWORD '<новий-пароль>';"
+docker compose restart api
+
+# 2) або скинути дані й ініціалізувати том заново
+docker compose down -v
+docker compose up -d --build
+```
+
+Пароль підставляється в `CALURE_DATABASE_URL`, тому використовуйте
+URL-безпечні символи (літери, цифри, `-`, `_`) або екрануйте їх.
+
 Профіль TLS із Nginx:
 
 ```bash
