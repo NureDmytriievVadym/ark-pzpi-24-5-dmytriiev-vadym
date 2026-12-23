@@ -84,7 +84,7 @@ def render_use_case():
     W, H = 600, 500
     p = []
     p.append(rect(125, 14, 330, 470, fill="#f8fafc", stroke="#64748b", sw=1.6))
-    p.append(text(290, 36, "ESP32 Calure Timer", size=13, weight="bold"))
+    p.append(text(290, 36, "Calure IoT Timer (ESP32 / Wokwi)", size=13, weight="bold"))
     # actors
     p.append(actor(52, 150, ["Власник", "таймера"], size=12))
     p.append(actor(548, 90, ["Адміністратор", "команди (Web)"], size=12))
@@ -92,7 +92,7 @@ def render_use_case():
     rows = [
         (68, ["Налаштувати Wi-Fi", "та адресу сервера"]),
         (114, ["Підключити пристрій", "за одноразовим кодом"]),
-        (160, ["Змінити налаштування", "(BLE або сервер)"]),
+        (160, ["Змінити налаштування", "(Serial / BLE або сервер)"]),
         (206, ["Синхронізувати", "список задач"]),
         (252, ["Вибрати задачу", "енкодером"]),
         (298, ["Керувати таймером:", "старт / пауза / стоп"]),
@@ -158,7 +158,7 @@ def render_activity():
     # offline -> idle
     p.append(path([(82, 120), (82, 225), (110, 225)], arrow=True, sw=1.35))
     # input diamond
-    diamond(255, 292, 185, 54, ["Подія:", "енкодер / кнопка"], "#fefce8", "#a16207")
+    diamond(255, 292, 205, 58, ["Команда (Serial / BLE)", "або енкодер / кнопка"], "#fefce8", "#a16207")
     p.append(arrow(255, 249, 255, 265))
     # timer branch left
     p.append(box(15, 342, 135, 52, ["Старт / пауза /", "продовження; пауза –", "без активного часу"], fill="#ecfdf5", stroke="#0f766e", size=9.4))
@@ -175,7 +175,7 @@ def render_activity():
     p.append(arrow(255, 319, 255, 342))
     p.append(text(263, 332, "довге / STOP", size=9, anchor="start"))
     # save
-    p.append(box(125, 405, 260, 42, ["Зберегти журнал у LittleFS,", "оновити дисплей і BLE"], fill="#fff7ed", stroke="#c2410c", size=10.1))
+    p.append(box(125, 405, 260, 42, ["Зберегти журнал у LittleFS,", "оновити дисплей і статус"], fill="#fff7ed", stroke="#c2410c", size=10.1))
     p.append(arrow(255, 390, 255, 405))
     # online diamond
     diamond(255, 480, 140, 42, ["Мережа?"], "#ecfeff", "#0f766e")

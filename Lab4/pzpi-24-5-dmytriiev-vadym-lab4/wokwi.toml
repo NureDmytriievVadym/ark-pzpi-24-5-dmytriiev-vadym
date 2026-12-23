@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+# Built by: cd firmware && pio run -e wokwi
+# The merged image carries bootloader + huge_app partition table + app so LittleFS works.
+firmware = 'firmware/.pio/build/wokwi/firmware.merged.bin'
+elf = 'firmware/.pio/build/wokwi/firmware.elf'

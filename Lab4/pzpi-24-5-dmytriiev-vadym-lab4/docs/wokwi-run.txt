@@ -1,0 +1,171 @@
+Wokwi interactive run verification (Lab 4, Calure IoT timer)
+Date: 2026-12-23
+Simulator: wokwi.com web simulator (Wokwi-GUEST, channel 6); firmware uploaded as
+            firmware/.pio/build/wokwi/firmware.merged.bin (1147136 bytes, 0x118100)
+Server:     Calure API (Lab 3) on http://127.0.0.1:8000, exposed through a public
+            Serveo tunnel (http URL; Wokwi public gateway).
+Environment: PlatformIO Core 6.2.0, espressif32@6.13.0 (Arduino core 2.0.17),
+             Chromium/Playwright; firmware built by "pio run -e wokwi".
+Note: on the first boot of the fresh emulated flash LittleFS formats the empty
+      partition (the initial esp_littlefs "Corrupted dir pair" error), then mounts it.
+      In the log below the one-time tunnel host is shown as <tunnel-host>.
+
+=== Serial Monitor (commands start with ">>>") ===
+
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+Calure ESP32 timer starting (Wokwi simulator)
+E (226) esp_littlefs: ./components/esp_littlefs/src/littlefs/lfs.c:1367:error: Corrupted dir pair at {0x0, 0x1}
+
+E (227) esp_littlefs: mount failed,  (-84)
+E (230) esp_littlefs: Failed to initialize LittleFS
+WiFi connected: ssid=Wokwi-GUEST ip=10.10.0.2
+clock synced: epoch=1798038283
+Commands:
+  HELP | STATUS | TASKS | EVENTS
+  PAIR <code> [name]         pair device with a Calure pairing code
+  WIFI <ssid>|<password>     save WiFi credentials and connect
+  SERVER <url>               set Calure server base URL
+  SYNC [PULL|PUSH]           heartbeat + push journal + pull tasks
+  NET ON|OFF|STATUS          toggle offline demo mode
+  SELECT <number|id-prefix>  select task from cached urgency list
+  NEXT | PREV                rotate selected task
+  START | PAUSE | RESUME | STOP
+  TIMER START|PAUSE|RESUME|STOP|STATUS
+  SET key=value;key2=value2  change settings (validated)
+  SETTINGS [SHOW|RESET]      print or reset device settings
+  PRUNE                      remove already synced journal events
+Calure IoT status
+  firmware: 1.0.0 (Wokwi ESP32 simulator, Serial console)
+  server: http://host.wokwi.internal:8000
+  network: wifi=connected offline-demo=off ip=10.10.0.2
+  paired: no
+  tasks cached=0 | journal total=0 pending=0
+  timer: idle | task=(none) | elapsed=00:00
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+>>> SERVER http://<tunnel-host>
+server: http://<tunnel-host>
+
+>>> STATUS
+Calure IoT status
+  firmware: 1.0.0 (Wokwi ESP32 simulator, Serial console)
+  server: http://<tunnel-host>
+  network: wifi=connected offline-demo=off ip=10.10.0.2
+  paired: no
+  tasks cached=0 | journal total=0 pending=0
+  timer: idle | task=(none) | elapsed=00:00
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+>>> PAIR VLU7244V wokwi-esp32
+device paired: name=wokwi-esp32 device_id=02259dc1-9d13-4c74-a58f-e72d6d71edc3 team_id=e2f31794-0660-41d1-844d-e058c8a1cb4d
+device token stored locally; server keeps only its SHA-256 hash
+heartbeat ok, server_time=2026-12-23T15:04:52.471036Z
+no pending events
+synced 4 tasks
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+>>> TASKS
+tasks: 4 cached (sorted by urgency score)
+  1. * Лабораторна №2: ER-діаграма [in_progress, high, score 84.0] due 24.12.2026 16:48
+  2. Реалізувати REST API [todo, critical, score 80.5] due 24.12.2026 19:48
+  3. Оформити звіт до лабораторної №3 [todo, critical, score 71.5] due 25.12.2026 20:48
+  4. Підготувати інтеграційні тести [in_progress, medium, score 68.0] due 25.12.2026 16:48
+
+>>> SELECT 1
+queued task_selected id=esp32-10010a24-1798038297-1 pending=1
+selected task: Лабораторна №2: ER-діаграма
+
+>>> TIMER START
+queued timer_started id=esp32-10010a24-1798038299-2 pending=2
+timer started
+
+>>> NET OFF
+network is OFF (offline demo mode); timer events stay in journal
+
+>>> TIMER PAUSE
+queued timer_paused id=esp32-10010a24-1798038306-3 pending=3
+timer paused
+
+>>> TIMER RESUME
+queued timer_resumed id=esp32-10010a24-1798038309-4 pending=4
+timer resumed
+
+>>> TIMER STOP
+queued timer_stopped id=esp32-10010a24-1798038314-5 pending=5
+timer stopped: duration=00:12 (12 s), window 23.12.2026 17:05..23.12.2026 17:05
+E (35616) ledc: ledc_get_duty(745): LEDC is not initialized
+
+>>> EVENTS
+journal: 5 events, 5 pending
+  1. task_selected | esp32-10010a24-1798038297-1 | task=7104b895 | at 23.12.2026 17:04 | pending | attempts=0
+  2. timer_started | esp32-10010a24-1798038299-2 | task=7104b895 | at 23.12.2026 17:04 | pending | attempts=0
+  3. timer_paused | esp32-10010a24-1798038306-3 | task=7104b895 | at 23.12.2026 17:05 | pending | attempts=0
+  4. timer_resumed | esp32-10010a24-1798038309-4 | task=7104b895 | at 23.12.2026 17:05 | pending | attempts=0
+  5. timer_stopped | esp32-10010a24-1798038314-5 | task=7104b895 | at 23.12.2026 17:05 | pending | attempts=0 | duration=00:12 (12s)
+
+>>> SYNC PUSH
+network is offline (use NET ON)
+events remain pending=5
+
+>>> NET ON
+network is ON (wifi=connected)
+
+>>> SYNC PUSH
+events sync: accepted=5 duplicate=0 rejected=0
+events pending=0
+heartbeat ok, server_time=2026-12-23T15:05:25.767602Z
+no pending events
+
+>>> EVENTS
+synced 4 tasks
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+journal: 5 events, 0 pending
+  1. task_selected | esp32-10010a24-1798038297-1 | task=7104b895 | at 23.12.2026 17:04 | synced | attempts=1
+  2. timer_started | esp32-10010a24-1798038299-2 | task=7104b895 | at 23.12.2026 17:04 | synced | attempts=1
+  3. timer_paused | esp32-10010a24-1798038306-3 | task=7104b895 | at 23.12.2026 17:05 | synced | attempts=1
+  4. timer_resumed | esp32-10010a24-1798038309-4 | task=7104b895 | at 23.12.2026 17:05 | synced | attempts=1
+  5. timer_stopped | esp32-10010a24-1798038314-5 | task=7104b895 | at 23.12.2026 17:05 | synced | attempts=1 | duration=00:12 (12s)
+
+>>> SYNC PULL
+synced 4 tasks
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+>>> STATUS
+Calure IoT status
+  firmware: 1.0.0 (Wokwi ESP32 simulator, Serial console)
+  server: http://<tunnel-host>
+  network: wifi=connected offline-demo=off ip=10.10.0.2
+  paired: yes | device=wokwi-esp32 | serial=esp32-10010a24 | team=e2f31794 | token=calure_d...
+  tasks cached=4 | journal total=5 pending=0
+  timer: idle | task=Лабораторна №2: ER-діаграма | elapsed=00:00
+settings: locale=uk timezone=Europe/Kyiv utc_offset_minutes=120 brightness=60 work_minutes=25 break_minutes=5 sync_interval_seconds=30 display_timeout_seconds=60 buzzer=true
+
+=== Server-side check after the run (Calure API) ===
+
+GET /api/v1/teams/{team_id}/devices
+  name=wokwi-esp32 serial=esp32-10010a24 firmware=1.0.0 online=true
+  device_id=02259dc1-9d13-4c74-a58f-e72d6d71edc3
+
+GET /api/v1/devices/{device_id}/events (5 events)
+  timer_stopped  2026-12-23T17:05:14+02:00
+  timer_resumed  2026-12-23T17:05:09+02:00
+  timer_paused   2026-12-23T17:05:06+02:00
+  timer_started  2026-12-23T17:04:59+02:00
+  task_selected  2026-12-23T17:04:57+02:00
+
+GET /api/v1/teams/{team_id}/time-sessions (new session)
+  source=esp32 duration=12s started_at=2026-12-23T17:05:02+02:00
+  ended_at=2026-12-23T17:05:14+02:00 task=7104b895-... (Лабораторна №2: ER-діаграма)
+
+Result: Wokwi firmware paired, synced tasks/settings, recorded 5 offline journal
+        events, rejected PUSH while offline, synced after NET ON (accepted=5),
+        and the server created a time session with source=esp32.

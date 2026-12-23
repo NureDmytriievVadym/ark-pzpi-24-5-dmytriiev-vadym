@@ -1,3 +1,4 @@
+#ifndef CALURE_WOKWI
 #include "ble_service.h"
 
 namespace calure_fw {
@@ -84,3 +85,4 @@ void BleService::handleCommandWrite(BLECharacteristic* characteristic) {
 }
 
 }  // namespace calure_fw
+#endif  // CALURE_WOKWI

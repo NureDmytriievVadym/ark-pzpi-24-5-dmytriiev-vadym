@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "author": "Dmytriiev Vadym",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": { "flashSize": "4" }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 10,
+      "left": 250,
+      "attrs": { "i2cAddress": "0x3c" }
+    },
+    {
+      "type": "wokwi-ky-040",
+      "id": "enc",
+      "top": 210,
+      "left": 255,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 390,
+      "left": 270,
+      "attrs": { "color": "green", "label": "TIMER / SYNC", "key": "B", "bounce": "0" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buz",
+      "top": 40,
+      "left": 455,
+      "attrs": { "mode": "smooth", "volume": "0.35" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "oled:GND", "esp:GND.1", "black", [ "h-20" ] ],
+    [ "oled:VCC", "esp:3V3", "red", [ "h-20" ] ],
+    [ "oled:SCL", "esp:22", "yellow", [ "h-20", "v130" ] ],
+    [ "oled:SDA", "esp:21", "green", [ "h-10", "v160" ] ],
+    [ "enc:CLK", "esp:32", "green", [ "h-40", "v40" ] ],
+    [ "enc:DT", "esp:33", "blue", [ "h-40", "v70" ] ],
+    [ "enc:VCC", "esp:3V3", "red", [ "h-60" ] ],
+    [ "enc:GND", "esp:GND.1", "black", [ "h-60", "v-10" ] ],
+    [ "btn:1.l", "esp:27", "green", [ "h-50", "v-30" ] ],
+    [ "btn:2.l", "esp:GND.1", "black", [ "h-70", "v-40" ] ],
+    [ "buz:1", "esp:GND.1", "black", [ "h-30", "v-30" ] ],
+    [ "buz:2", "esp:25", "orange", [ "h-10", "v-40" ] ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "collapse": false,
+    "convertEol": true,
+    "newline": "lf"
+  },
+  "dependencies": {}
+}

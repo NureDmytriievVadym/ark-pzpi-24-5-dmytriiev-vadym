@@ -1,0 +1,27 @@
+Wokwi build verification (Lab 4, Calure IoT timer)
+Date: 2026-12-23
+PlatformIO Core 6.2.0, platform espressif32@6.13.0 (Arduino core 2.0.17), Wokwi CLI 0.29.1
+
+$ pio run -d firmware -e wokwi
+Processing wokwi (platform: espressif32@6.13.0; board: esp32dev; framework: arduino)
+RAM:   [=         ]  14.7% (used 48044 bytes from 327680 bytes)
+Flash: [===       ]  34.2% (used 1075025 bytes from 3145728 bytes)
+Merging firmware images into firmware/.pio/build/wokwi/firmware.merged.bin
+Wrote 0x118100 bytes to file firmware/.pio/build/wokwi/firmware.merged.bin, ready to flash to offset 0x0
+========================= [SUCCESS] Took 9.54 seconds =========================
+wokwi          SUCCESS   00:00:09.543
+========================= 1 succeeded in 00:00:09.543 =========================
+
+$ pio run -d firmware -e esp32dev
+Processing esp32dev (platform: espressif32@6.13.0; board: esp32dev; framework: arduino)
+RAM:   [==        ]  18.6% (used 60920 bytes from 327680 bytes)
+Flash: [======    ]  58.8% (used 1849029 bytes from 3145728 bytes)
+========================= [SUCCESS] Took 2.76 seconds =========================
+esp32dev       SUCCESS   00:00:02.762
+========================= 1 succeeded in 00:00:02.762 =========================
+
+$ wokwi-cli lint
+Wokwi CLI v0.29.1 (0aa185144b92)
+ℹ [unsupported-part] Part "esp" uses undocumented type "board-esp32-devkit-c-v4". This part may change or be removed in future versions. (esp)
+
+Found 1 info

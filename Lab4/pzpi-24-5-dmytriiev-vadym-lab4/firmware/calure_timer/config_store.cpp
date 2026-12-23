@@ -22,14 +22,14 @@ void ConfigStore::load(PersistedConfig& config) {
         calure::Json parsed = calure::Json::parse(raw.c_str(), &error);
         if (error.empty()) calure::settings_from_json(parsed, config.settings);
     }
-    config.wifi_ssid = readString(prefs_, "wifi_ssid");
-    config.wifi_password = readString(prefs_, "wifi_pass");
+    config.wifi_ssid = readString(prefs_, "wifi_ssid", config.wifi_ssid.c_str());
+    config.wifi_password = readString(prefs_, "wifi_pass", config.wifi_password.c_str());
     config.server_url = readString(prefs_, "server_url", kDefaultServerUrl);
     config.device_token = readString(prefs_, "device_token");
     config.device_id = readString(prefs_, "device_id");
     config.team_id = readString(prefs_, "team_id");
-    config.device_name = readString(prefs_, "device_name", "ESP32 Timer");
-    config.serial_number = readString(prefs_, "serial", "esp32-0001");
+    config.device_name = readString(prefs_, "device_name", config.device_name.c_str());
+    config.serial_number = readString(prefs_, "serial", config.serial_number.c_str());
     config.paired = prefs_.getBool("paired", false) && !config.device_token.empty();
 }
 

@@ -12,24 +12,35 @@ calure::HttpResponse Esp32HttpTransport::request(const std::string& method,
                                                  const std::string& token,
                                                  const std::string& body) {
     calure::HttpResponse response;
+    if (offline_) {
+        response.error = "Network is disabled (offline demo mode)";
+        return response;
+    }
     if (WiFi.status() != WL_CONNECTED) {
         response.error = "WiFi is not connected";
         return response;
     }
-    WiFiClientSecure client;
-    if (insecureTls_ || rootCa_ == nullptr) {
-        client.setInsecure();
-    } else {
-        client.setCACert(rootCa_);
-    }
-    HTTPClient http;
     std::string url = baseUrl_;
     if (!url.empty() && url.back() == '/') url.pop_back();
     url += path;
-    if (!http.begin(client, url.c_str())) {
+    const bool https = url.rfind("https://", 0) == 0;
+    WiFiClient plainClient;
+    WiFiClientSecure secureClient;
+    WiFiClient* client = &plainClient;
+    if (https) {
+        if (insecureTls_ || rootCa_ == nullptr) {
+            secureClient.setInsecure();
+        } else {
+            secureClient.setCACert(rootCa_);
+        }
+        client = &secureClient;
+    }
+    HTTPClient http;
+    if (!http.begin(*client, url.c_str())) {
         response.error = "HTTPClient.begin failed";
         return response;
     }
+    http.setConnectTimeout(5000);
     http.setTimeout(10000);
     http.addHeader("Content-Type", "application/json");
     if (!token.empty()) {

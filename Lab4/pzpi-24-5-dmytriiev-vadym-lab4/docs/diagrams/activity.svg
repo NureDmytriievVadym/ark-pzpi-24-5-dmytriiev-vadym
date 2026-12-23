@@ -28,9 +28,9 @@
 <polygon points="255,205 251.00,197.00 259.00,197.00" fill="#475569"/>
 <path d="M 82 120 L 82 225 L 110 225" fill="none" stroke="#475569" stroke-width="1.35"/>
 <polygon points="110,225 102.00,229.00 102.00,221.00" fill="#475569"/>
-<polygon points="255,265.0 347.5,292 255,319.0 162.5,292" fill="#fefce8" stroke="#a16207" stroke-width="1.4"/>
-<text x="255" y="289.37" text-anchor="middle" font-size="10.2" font-weight="normal" fill="#111827">Подія:</text>
-<text x="255" y="301.77" text-anchor="middle" font-size="10.2" font-weight="normal" fill="#111827">енкодер / кнопка</text>
+<polygon points="255,263.0 357.5,292 255,321.0 152.5,292" fill="#fefce8" stroke="#a16207" stroke-width="1.4"/>
+<text x="255" y="289.37" text-anchor="middle" font-size="10.2" font-weight="normal" fill="#111827">Команда (Serial / BLE)</text>
+<text x="255" y="301.77" text-anchor="middle" font-size="10.2" font-weight="normal" fill="#111827">або енкодер / кнопка</text>
 <path d="M 255 249 L 255 265" fill="none" stroke="#475569" stroke-width="1.4"/>
 <polygon points="255,265 251.00,257.00 259.00,257.00" fill="#475569"/>
 <rect x="15" y="342" width="135" height="52" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
@@ -56,7 +56,7 @@
 <text x="263" y="332" text-anchor="start" font-size="9" font-weight="normal" fill="#111827">довге / STOP</text>
 <rect x="125" y="405" width="260" height="42" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
 <text x="255.0" y="423.38500000000005" text-anchor="middle" font-size="10.1" font-weight="normal" fill="#111827">Зберегти журнал у LittleFS,</text>
-<text x="255.0" y="435.68500000000006" text-anchor="middle" font-size="10.1" font-weight="normal" fill="#111827">оновити дисплей і BLE</text>
+<text x="255.0" y="435.68500000000006" text-anchor="middle" font-size="10.1" font-weight="normal" fill="#111827">оновити дисплей і статус</text>
 <path d="M 255 390 L 255 405" fill="none" stroke="#475569" stroke-width="1.4"/>
 <polygon points="255,405 251.00,397.00 259.00,397.00" fill="#475569"/>
 <polygon points="255,459.0 325.0,480 255,501.0 185.0,480" fill="#ecfeff" stroke="#0f766e" stroke-width="1.4"/>

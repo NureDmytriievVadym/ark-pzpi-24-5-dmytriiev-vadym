@@ -52,7 +52,12 @@ void DisplayUi::render(const calure::DeviceSettings& settings,
     display.print("CALure");
     display.setCursor(62, 0);
     display.print(wifiConnected ? "WiFi" : "----");
+#ifdef CALURE_WOKWI
+    (void)bleConnected;
+    display.print(" USB");
+#else
     display.print(bleConnected ? " BLE" : " ---");
+#endif
     display.print(paired ? " OK" : " NEW");
 
     display.drawFastHLine(0, 10, kDisplayWidth, SSD1306_WHITE);

@@ -1,6 +1,7 @@
 #include "journal_store.h"
 
 #include <LittleFS.h>
+#include <sys/stat.h>
 
 namespace calure_fw {
 
@@ -9,6 +10,8 @@ const char* kJournalPath = "/journal.json";
 const char* kTasksPath = "/tasks.json";
 
 std::string readTextFile(const char* path) {
+    struct stat info {};
+    if (stat(path, &info) != 0) return "";
     File file = LittleFS.open(path, "r");
     if (!file) return "";
     std::string content;

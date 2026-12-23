@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="500" viewBox="0 0 600 500" font-family="DejaVu Sans, Arial, sans-serif">
 <rect width="600" height="500" fill="#ffffff"/>
 <rect x="125" y="14" width="330" height="470" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
-<text x="290" y="36" text-anchor="middle" font-size="13" font-weight="bold" fill="#111827">ESP32 Calure Timer</text>
+<text x="290" y="36" text-anchor="middle" font-size="13" font-weight="bold" fill="#111827">Calure IoT Timer (ESP32 / Wokwi)</text>
 <circle cx="52" cy="157" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
 <line x1="52" y1="164" x2="52" y2="196" stroke="#1f2937" stroke-width="1.6"/>
 <line x1="38" y1="180" x2="66" y2="180" stroke="#1f2937" stroke-width="1.6"/>
@@ -24,7 +24,7 @@
 <text x="290" y="124.38000000000001" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">за одноразовим кодом</text>
 <ellipse cx="290" cy="160" rx="128" ry="21" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="290" y="157.18" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">Змінити налаштування</text>
-<text x="290" y="170.38" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">(BLE або сервер)</text>
+<text x="290" y="170.38" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">(Serial / BLE або сервер)</text>
 <ellipse cx="290" cy="206" rx="128" ry="21" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
 <text x="290" y="203.18" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">Синхронізувати</text>
 <text x="290" y="216.38" text-anchor="middle" font-size="10.8" font-weight="normal" fill="#111827">список задач</text>
