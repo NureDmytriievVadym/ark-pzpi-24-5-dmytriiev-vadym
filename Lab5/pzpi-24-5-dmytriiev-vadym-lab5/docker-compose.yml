@@ -31,7 +31,8 @@ services:
       CALURE_CORS_ORIGINS: ${CALURE_CORS_ORIGINS:-http://localhost:8000}
     volumes:
       - calure_backups:/app/backups
-      - ./certs:/certs:ro
+      # :z lets SELinux relabel the bind mount so the non-confined container can read it.
+      - ./certs:/certs:ro,z
     ports:
       - "${CALURE_API_PORT:-8000}:8000"
     depends_on:
@@ -48,8 +49,8 @@ services:
       - "${CALURE_HTTP_PORT:-8080}:80"
       - "${CALURE_HTTPS_PORT:-8443}:443"
     volumes:
-      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./certs:/etc/nginx/certs:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro,z
+      - ./certs:/etc/nginx/certs:ro,z
     restart: unless-stopped
 
 volumes:

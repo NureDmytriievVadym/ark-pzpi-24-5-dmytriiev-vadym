@@ -47,6 +47,12 @@ curl http://127.0.0.1:8000/health
 Стан контейнерів і перевірка: `docker compose ps`, `./scripts/smoke_test.sh`.
 Результат перевіреного запуску збережено в `docs/compose-up-output.txt`.
 
+На системах із SELinux bind-монти `certs` і `deploy/nginx.conf` мають опцію
+`:z` (`:ro,z`). Без неї контейнер отримує
+`PermissionError: [Errno 13] Permission denied: '/certs/server.crt'`
+(HTTP 500 у вкладці адміністрування) і nginx не може прочитати
+`/etc/nginx/conf.d/default.conf`.
+
 ### Зміна `POSTGRES_PASSWORD` на вже створеному томі
 
 Офіційний образ PostgreSQL застосовує `POSTGRES_PASSWORD` лише під час

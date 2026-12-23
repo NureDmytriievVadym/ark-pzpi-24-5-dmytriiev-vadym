@@ -20,7 +20,8 @@ services:
         source: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab5/pzpi-24-5-dmytriiev-vadym-lab5/certs
         target: /certs
         read_only: true
-        bind: {}
+        bind:
+          selinux: z
     build:
       context: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab3/pzpi-24-5-dmytriiev-vadym-lab3
       dockerfile: Dockerfile
@@ -54,6 +55,39 @@ services:
       timeout: 3s
       interval: 5s
       retries: 20
+  nginx:
+    profiles:
+      - tls
+    restart: unless-stopped
+    image: nginx:1.27-alpine
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab5/pzpi-24-5-dmytriiev-vadym-lab5/deploy/nginx.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind:
+          selinux: z
+      - type: bind
+        source: /home/ratest/Documents/ХНУРЕ/Аналіз та рефакторинг коду (5 сем.)/ark-pzpi-24-5-dmytriiev-vadym/Lab5/pzpi-24-5-dmytriiev-vadym-lab5/certs
+        target: /etc/nginx/certs
+        read_only: true
+        bind:
+          selinux: z
+    depends_on:
+      api:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8080"
+        protocol: tcp
+      - mode: ingress
+        target: 443
+        published: "8443"
+        protocol: tcp
 networks:
   default:
     name: calure_default
